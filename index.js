@@ -1,5 +1,6 @@
 /** Колизей: точка входа. Каждый модуль стартует отдельно, и ошибка одного не мешает остальным. */
 import { TAG, report } from './src/core/guard.js';
+import { isPhone } from './src/core/phone.js';
 import { getSettings, saver } from './src/core/settings.js';
 import { createStore, createServerIo } from './src/core/store.js';
 import { startTheme } from './src/ui/theme.js';
@@ -90,6 +91,9 @@ export async function init() {
   const running = [];
   const failed = [];
   let stopped = false;
+  // на телефоне настольная раскладка ломает Таверну: запускаем только цвета и шрифты
+  const phone = isPhone();
+  const modules = phone ? MODULES.filter(module => module.name === 'тема') : MODULES;
   const timing = [];   // сколько миллисекунд занял запуск каждого модуля (для диагностики)
   const shared = {};
   const stopAll = () => controller?.stop();
@@ -107,7 +111,7 @@ export async function init() {
     if (store.isHealthy()) { getSettings(context); save = store.save; shared.store = store; }
   } catch (error) { report('запуск хранилища', error); }
   if (settings.enabled && !rivalActive()) {
-    const deps = { context, settings, save, shared, stopAll };
+    const deps = { context, settings, save, shared, stopAll, phone };
     const runModule = async module => {
       const began = performance.now();
       try {
@@ -122,9 +126,9 @@ export async function init() {
       }
       timing.push([module.name, Math.round((performance.now() - began) * 10) / 10]);
     };
-    for (const module of MODULES) if (!module.defer) await runModule(module);
+    for (const module of modules) if (!module.defer) await runModule(module);
     // отложенные модули ничего не отдают другим и ждут загрузки модулей самой Таверны: запускаем их после основных, не задерживая появление интерфейса
-    const later = MODULES.filter(module => module.defer);
+    const later = modules.filter(module => module.defer);
     const startLater = async () => { for (const module of later) if (!stopped) await runModule(module); };
     (globalThis.requestIdleCallback ?? (fn => setTimeout(fn, 50)))(startLater, { timeout: 1500 });
   }

@@ -1468,3 +1468,26 @@ body.col-lv #col-side svg { transform: scale(1.15); }
 .col-lvbox .col-lvtones { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
 .col-lvbox .col-lvtone { padding: 8px 16px; cursor: pointer; border: 2px solid var(--col-line); background: var(--col-card); color: var(--col-ink); font: italic calc(17px * var(--col-fs, 1)) var(--col-f-text); }
 .col-lvbox .col-lvtone.on { border-color: var(--col-gold); background: color-mix(in srgb, var(--col-gold) 22%, var(--col-card)); }
+
+/* ───────── телефон: только цвета и шрифты, раскладка Таверны остаётся родной ───────── */
+body.col-phone {
+  --col-f-text: 'Cormorant Garamond', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --col-f-head: 'Forum', 'Cormorant Garamond', Georgia, serif;
+  --SmartThemeBodyColor: var(--col-ink);
+  --SmartThemeEmColor: var(--col-think);
+  --SmartThemeUnderlineColor: var(--col-gold);
+  --SmartThemeQuoteColor: var(--col-speech);
+  --SmartThemeBlurTintColor: var(--col-card);
+  --SmartThemeChatTintColor: color-mix(in srgb, var(--col-page) 92%, transparent);
+  --SmartThemeUserMesBlurTintColor: color-mix(in srgb, var(--col-accent) 13%, var(--col-card));
+  --SmartThemeBotMesBlurTintColor: var(--col-card);
+  --SmartThemeShadowColor: var(--col-shadow);
+  --SmartThemeBorderColor: var(--col-line);
+  --SmartThemeFastUIBGColor: var(--col-card);
+}
+body.col-phone[data-col-appearance="camelot"] {
+  --col-f-text: 'Alegreya', 'Cormorant Garamond', Georgia, serif;
+  --col-f-head: 'Alegreya SC', 'Forum', Georgia, serif;
+}
+body.col-phone, body.col-phone input, body.col-phone textarea, body.col-phone select, body.col-phone button { font-family: var(--col-f-text); }
+body.col-phone h3, body.col-phone h4, body.col-phone .name_text { font-family: var(--col-f-head); }

@@ -7,7 +7,7 @@ import { cleanColors, deriveCustom, resolvePalette, LV_DARK, LV_LIGHT } from '..
 import { APPEARANCE_PROFILES, appearanceProfile } from '../core/appearances.js';
 import { selectAppearance } from '../core/settings.js';
 
-export function startTheme(doc, { settings, save, shared }) {
+export function startTheme(doc, { settings, save, shared, phone = false }) {
   const body = doc.body;
   const bus = shared.bus ??= new EventTarget();
   let applied = [];
@@ -121,12 +121,14 @@ export function startTheme(doc, { settings, save, shared }) {
     save();
   }
 
-  body.classList.add('col-on');
+  // col-on включает всю настольную раскладку; на телефоне col-phone даёт только цвета и шрифты
+  const rootClass = phone ? 'col-phone' : 'col-on';
+  body.classList.add(rootClass);
   apply();
 
   return () => {
     clearTokens();
-    body.classList.remove('col-on', 'col-dark');
+    body.classList.remove(rootClass, 'col-dark');
     delete body.dataset.colTheme;
     delete body.dataset.colAppearance;
     delete shared.theme;
