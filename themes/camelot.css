@@ -1,5 +1,5 @@
 /* Камелот. Переносится из mockup/index-fortress.html, а не сочиняется поверх Колизея. */
-body.col-on[data-col-appearance="camelot"] {
+body.col-on[data-col-appearance="camelot"], body.col-mob[data-col-appearance="camelot"] {
   --col-f-text: 'Alegreya', 'Cormorant Garamond', Georgia, serif;
   --col-f-head: 'Alegreya SC', 'Forum', Georgia, serif;
   --col-f-name: 'Alegreya', 'Playfair Display', Georgia, serif;

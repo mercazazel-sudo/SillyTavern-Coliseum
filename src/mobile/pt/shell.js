@@ -164,8 +164,8 @@ export function startShell(doc, { settings, save, shared }) {
     else if (!state.recent.length) chats = '<p class="cm-empty">Чатов пока нет.</p>';
     else chats = `<div class="cm-gallery-grid">${state.recent.map(card).join('')}</div>`;
     const archived = shared.archive.count();
-    return `${persona}<div class="cm-rule">Галерея</div>
-      <div class="cm-links"><button type="button" data-act="temp">Временный чат</button><button type="button" data-act="archive">Архив${archived ? ` · ${archived}` : ''}</button><button type="button" data-act="all-chars">Все персонажи →</button></div>
+    return `${persona}<section class="cm-ghead"><div class="cm-rule">Галерея</div>
+      <div class="cm-links"><button type="button" data-act="temp">Временный чат</button><button type="button" data-act="archive">Архив${archived ? ` · ${archived}` : ''}</button><button type="button" data-act="all-chars">Все персонажи →</button></div></section>
       ${chats}`;
   };
 
