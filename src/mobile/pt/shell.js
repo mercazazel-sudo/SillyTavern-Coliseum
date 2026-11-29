@@ -371,7 +371,7 @@ export function startShell(doc, { settings, save, shared }) {
       toggleDrawer('right-nav-panel');
       $('#rm_button_selected_ch').trigger('click');
     };
-    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: personaPage, ext: extPage, chats: chatsPage, card: cardPage, links: linksPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
+    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: personaPage, ext: extPage, chats: (k, ctx_) => chatsPage(k, { ...ctx_, shared }), card: cardPage, links: linksPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
     sub.exit = () => close();
     sub.kind = kind;
     const asked = moves;

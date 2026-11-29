@@ -9,7 +9,7 @@ const when = value => {
 const plain = text => String(text ?? '').replace(/<[^>]*>/g, ' ').replace(/[*_`~#>]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
 const bare = file => String(file).replace(/\.jsonl$/, '');
 
-export function chatsPage(avatar, { close, redraw }) {
+export function chatsPage(avatar, { close, redraw, shared }) {
   let chats = [];
   const character = () => st.ctx().characters.find(ch => ch.avatar === avatar);
   const read = async () => {
@@ -48,6 +48,15 @@ export function chatsPage(avatar, { close, redraw }) {
     const format = choice === POPUP_RESULT.CUSTOM1 ? 'jsonl' : choice === POPUP_RESULT.CUSTOM2 ? 'txt' : '';
     if (format) await st.exportChat(avatar, chat.file_name, format);
   };
+  /** Убирает этот чат из Галереи в архив или возвращает обратно. Сам файл чата не трогается. */
+  const archive = i => {
+    const chat = chats[i];
+    if (!chat) return;
+    const file = bare(chat.file_name);
+    if (shared.archive.has(avatar, file)) shared.archive.remove(avatar, file);
+    else shared.archive.add({ avatar, file, name: character()?.name, last: chat.last_mes, items: chat.chat_items, mes: chat.mes });
+    redraw();
+  };
   const load = async input => {
     const files = [...input.files];
     input.value = '';
@@ -72,11 +81,14 @@ export function chatsPage(avatar, { close, redraw }) {
       const ch = character();
       if (!ch) return '<p class="cm-empty">Этого персонажа больше нет.</p>';
       const current = st.ctx().characters[st.ctx().characterId]?.avatar === avatar ? st.ctx().getCurrentChatId() : '';
+      const archived = chat => shared.archive.has(avatar, bare(chat.file_name));
       const cards = chats.map((chat, i) => `<div class="cm-chat-row"><button type="button" class="cm-card cm-chat" data-sub="open" data-index="${i}"${bare(chat.file_name) === current ? ' aria-current="true"' : ''}>
-        <div><b>${esc(when(chat.last_mes) || bare(chat.file_name))}</b><p>${esc(plain(chat.mes))}</p>
+        <div><b>${esc(when(chat.last_mes) || bare(chat.file_name))}${archived(chat) ? ' <em class="cm-mark">в архиве</em>' : ''}</b><p>${esc(plain(chat.mes))}</p>
         <small>сообщений: ${esc(chat.chat_items)} · ${esc(bare(chat.file_name))}</small></div></button>
-        <button type="button" class="cm-chat-save" data-sub="save" data-index="${i}" aria-label="Экспорт чата от ${esc(when(chat.last_mes) || bare(chat.file_name))}"><i class="fa-solid fa-file-export" aria-hidden="true"></i></button>
-        <button type="button" class="cm-chat-drop" data-sub="drop" data-index="${i}" aria-label="Удалить чат от ${esc(when(chat.last_mes) || bare(chat.file_name))}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></div>`).join('');
+        <div class="cm-chat-acts">
+          <button type="button" data-sub="save" data-index="${i}">Экспорт</button>
+          <button type="button" data-sub="archive" data-index="${i}">${archived(chat) ? 'Вернуть' : 'В архив'}</button>
+          <button type="button" class="cm-danger" data-sub="drop" data-index="${i}">Удалить</button></div></div>`).join('');
       return `<div class="cm-chat-head">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div>
         ${cards || '<p class="cm-empty">Чатов с этим персонажем пока нет.</p>'}
         <button type="button" class="cm-cta" data-sub="new">Новый чат</button>
@@ -87,6 +99,7 @@ export function chatsPage(avatar, { close, redraw }) {
       else if (el.dataset.sub === 'new') await st.openCharacter(avatar, { fresh: true });
       else if (el.dataset.sub === 'drop') { await drop(Number(el.dataset.index)); return; }
       else if (el.dataset.sub === 'save') { await save(Number(el.dataset.index)); return; }
+      else if (el.dataset.sub === 'archive') { archive(Number(el.dataset.index)); return; }
       else return;
       close({ view: 'chat' });
     },
