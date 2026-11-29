@@ -3,6 +3,8 @@
  * Всё хранится в localStorage этого устройства, настройки Таверны не трогаются.
  */
 import { report, tavernBackgrounds, thumb } from './st.js';
+import { buildTile, colorsFor, KINDS } from '../../core/mosaic.js';
+import { buildCamelotTile, isCamelotBackground } from '../../core/camelot-backgrounds.js';
 
 const KEY = 'cm_bg';
 const IMAGE_KEY = 'cm_bg_image';
@@ -54,9 +56,32 @@ export function startBackground(doc, env) {
 
   // фоны темы рисует модуль «фон» Колизея; свой цвет и картинка ложатся слоем поверх него
   const builtIn = () => env.shared.appearance.current().backgrounds.filter(([id]) => id !== 'img' && id !== 'imgmosaic');
+  // миниатюры встроенных фонов рисуют те же генераторы, что и сам фон, в цветах текущей палитры
+  const previews = new Map();
+  const previewKey = id => `${env.shared.appearance.current().id}|${id}|${env.shared.theme.current().id}`;
+  const buildPreviews = () => Promise.all(builtIn().map(async ([id]) => {
+    const key = previewKey(id);
+    if (previews.has(key)) return;
+    try {
+      const palette = env.shared.theme.current();
+      if (isCamelotBackground(id)) {
+        const tile = await buildCamelotTile(id, palette);
+        if (tile) previews.set(key, tile.url);
+      } else if (KINDS[id]) {
+        const url = await buildTile(id, colorsFor(id, palette.mosaic));
+        if (url) previews.set(key, url);
+      }
+    } catch (error) { report('миниатюра фона', error); }
+  }));
+  const swatches = () => (env.shared.appearance.current().id === 'camelot'
+    ? ['#ece8df', '#d7d2c3', '#cfd8e6', '#e9d7d2', '#d6dfce', '#0e1424']
+    : ['#141414', '#2a2523', '#1b2540', '#2b1a1d', '#1c2a22', '#e9e2d3']);
+
   const apply = () => {
     wall.dataset.mode = settings.mode;
     const src = settings.mode === 'image' ? image() : '';
+    // свой цвет или картинка: слои мозаики темы лежат поверх нашего, их прячем
+    doc.body.classList.toggle('cm-own-wall', settings.mode === 'color' || !!src);
     wall.style.backgroundColor = settings.mode === 'color' ? settings.color : '';
     picture.style.backgroundImage = src ? `url("${src}")` : '';
     picture.style.backgroundPosition = `${settings.x}% ${settings.y}%`;
@@ -79,10 +104,12 @@ export function startBackground(doc, env) {
         `<button type="button" data-bgmode="${key}" aria-pressed="${settings.mode === key}">${label}</button>`).join('');
       let extra = '';
       if (settings.mode === 'theme') {
-        extra = `<div class="cm-modes cm-wrap">${builtIn().map(([id, title]) => `<button type="button" data-bgbuilt="${id}" aria-pressed="${env.settings.bg === id}">${esc(title)}</button>`).join('')}</div>
+        extra = `<div class="cm-thumbs">${builtIn().map(([id, title]) => `<button type="button" data-bgbuilt="${id}" aria-pressed="${env.settings.bg === id}">
+          <i${previews.has(previewKey(id)) ? ` style="background-image:url('${previews.get(previewKey(id))}')"` : ''}></i><span>${esc(title.replace(/^(Мозаика|Кладка|Кольчуга|Плиты) (?=«)/, ''))}</span></button>`).join('')}</div>
           <label class="cm-field"><span>Затемнение</span><input type="range" data-bg="veil" min="0" max="90" value="${env.settings.bgVeil ?? 0}"></label>`;
       } else if (settings.mode === 'color') {
-        extra = `<label class="cm-field"><span>Цвет</span><input type="color" data-bg="color" value="${settings.color}"></label>`;
+        extra = `<div class="cm-swatch-row">${swatches().map(color => `<button type="button" data-bgswatch="${color}" aria-pressed="${settings.color.toLowerCase() === color}" aria-label="Цвет ${color}" style="background:${color}"></button>`).join('')}</div>
+          <label class="cm-other">Другой цвет<input type="color" data-bg="color" value="${settings.color}"></label>`;
       } else if (settings.mode === 'image') {
         const sliders = image() ? SLIDERS.map(([key, label, min, max]) =>
           `<label class="cm-field"><span>${label}</span><input type="range" data-bg="${key}" min="${min}" max="${max}" value="${settings[key]}"></label>`).join('') : '';
@@ -114,6 +141,7 @@ export function startBackground(doc, env) {
     },
     /** Читает галерею Таверны; возвращает после обновления списка. */
     async loadGallery() {
+      await buildPreviews();
       try { gallery = await tavernBackgrounds(); galleryError = ''; }
       catch (error) { galleryError = 'Не удалось загрузить фоны Таверны.'; report('фоны Таверны', error); }
     },
@@ -130,6 +158,6 @@ export function startBackground(doc, env) {
       save();
       apply();
     },
-    stop() { wall.remove(); },
+    stop() { wall.remove(); doc.body.classList.remove('cm-own-wall'); },
   };
 }

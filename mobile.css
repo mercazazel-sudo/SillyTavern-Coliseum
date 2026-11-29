@@ -192,3 +192,46 @@ html body.col-mob #options > .cm-grip { display: block; flex: none; width: 44px;
 html body.col-mob #options .cm-hand-tabs { flex: none; }
 html body.col-mob #cm-page .col-dx-arc > :first-child { flex-wrap: wrap; }
 html body.col-mob #cm-page .col-dx-arc small { display: block; }
+
+/* выбран свой цвет или картинка: мозаика темы не рисуется */
+html body.col-mob.cm-own-wall #col-wall, html body.col-mob.cm-own-wall #col-veil { display: none; }
+
+/* шторка фона как на макете: вкладки, миниатюры, кружки цвета */
+html body.col-mob #cm-sheet[data-kind="bg"] .cm-modes { gap: 0; margin-bottom: 10px; background: var(--col-card); border: 1px solid var(--col-line); }
+html body.col-mob #cm-sheet[data-kind="bg"] .cm-modes button { min-height: 48px; border: 0; border-radius: 0; color: var(--col-faint); line-height: 1.15; font-family: var(--col-f-head); }
+html body.col-mob #cm-sheet[data-kind="bg"] .cm-modes button[aria-pressed="true"] { color: var(--col-gold); box-shadow: inset 0 -2px 0 var(--col-gold); }
+html body.col-mob #cm-sheet .cm-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-bottom: 10px; }
+html body.col-mob #cm-sheet .cm-thumbs button { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 3px; border: 1px solid var(--col-line); font-size: 15px; line-height: 1.2; text-align: center; }
+html body.col-mob #cm-sheet .cm-thumbs button[aria-pressed="true"] { border-color: var(--col-gold); outline: 2px solid var(--col-gold); outline-offset: -1px; }
+html body.col-mob .cm-thumbs i { display: block; width: 100%; height: 72px; background-color: var(--col-tint); background-size: 150px; background-position: center; }
+html body.col-mob #cm-sheet .cm-swatch-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 12px; }
+html body.col-mob #cm-sheet .cm-swatch-row button { width: 44px; height: 44px; flex: none; border: 1px solid var(--col-line); border-radius: 50%; }
+html body.col-mob #cm-sheet .cm-swatch-row button[aria-pressed="true"] { outline: 2px solid var(--col-gold); outline-offset: 2px; }
+html body.col-mob .cm-other { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; margin: 0; border: 1px solid var(--col-line); border-bottom-color: var(--col-gold); background: var(--col-card); font-style: italic; cursor: pointer; }
+html body.col-mob .cm-other input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* заголовки страниц по центру, как на макете */
+html body.col-mob:not([data-cm-view="chat"]) #cm-top h2 { text-align: center; text-transform: uppercase; letter-spacing: .1em; }
+html body.col-mob:not([data-cm-view="chat"]) #cm-top .cm-ico + h2:last-child { padding-right: 52px; }
+
+/* «Внешний вид» */
+html body.col-mob .cm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body.col-mob #cm-page :is(.cm-themecard, .cm-swatchcard) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 84px; padding: 8px 4px; border: 1px solid var(--col-line); text-align: center; }
+html body.col-mob #cm-page .cm-themecard { border-color: var(--col-gold); box-shadow: inset 0 0 0 3px var(--col-card), inset 0 0 0 4px color-mix(in srgb, var(--col-gold) 45%, transparent); }
+html body.col-mob #cm-page .cm-themecard[aria-pressed="true"] { background: var(--col-tint); outline: 2px solid var(--col-gold); outline-offset: 1px; }
+html body.col-mob #cm-page .cm-swatchcard[aria-pressed="true"] { border-color: var(--col-gold); outline: 2px solid var(--col-gold); outline-offset: -1px; }
+html body.col-mob .cm-themecard b { font: 400 20px var(--col-f-head); }
+html body.col-mob .cm-themecard small { color: var(--col-faint); font: 12px var(--col-f-head); letter-spacing: .06em; text-transform: uppercase; }
+html body.col-mob .cm-swatchcard b { font-weight: 400; font-size: 14px; }
+html body.col-mob .cm-dots { display: flex; gap: 4px; flex: none; }
+html body.col-mob .cm-dots i { width: 18px; height: 18px; border: 1px solid var(--col-line); border-radius: 50%; }
+html body.col-mob #cm-page .cm-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 4px; text-align: left; border-bottom: 1px solid var(--col-line); font-size: 18px; }
+html body.col-mob #cm-page .cm-line span:not(.cm-dots) { flex: 1; min-width: 0; }
+html body.col-mob .cm-line small { color: var(--col-faint); font: 12px var(--col-f-head); letter-spacing: .06em; text-transform: uppercase; }
+html body.col-mob .cm-line i:last-child:not(.cm-dots i) { font-style: normal; color: var(--col-faint); }
+html body.col-mob #cm-page .cm-line[aria-pressed="true"] { color: var(--col-gold); background: var(--col-tint); }
+html body.col-mob #cm-page .cm-card2 .cm-modes.cm-wrap button { flex: 1 1 0; min-width: 0; padding: 4px; line-height: 1.15; font-style: italic; }
+html body.col-mob #cm-page .cm-card2 .cm-field { display: block; margin: 10px 0 0; }
+html body.col-mob #cm-page .cm-card2 .cm-field span { display: flex; justify-content: space-between; text-align: left; }
+html body.col-mob #cm-page .cm-card2 .cm-field input[type="range"] { width: 100%; }
+html body.col-mob #cm-page .cm-card2 h4 ~ h4 { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--col-line); }

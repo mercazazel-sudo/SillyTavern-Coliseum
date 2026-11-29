@@ -551,6 +551,7 @@ export function startShell(doc, { settings, save, shared }) {
     else if (d.links) { state.sheet = ''; renderSheet(); openSub('links', d.links); }
     else if (d.bgmode) { wallpaper.setMode(d.bgmode); renderSheet(); }
     else if (d.bgbuilt) { wallpaper.built(d.bgbuilt); redrawBackground(); }
+    else if (d.bgswatch) { wallpaper.set('color', d.bgswatch); redrawBackground(); }
     else if (d.bgfile) { wallpaper.pick(d.bgfile); redrawBackground(); }
     else if (d.menuitem || d.menupreset) {
       const at = sheet.querySelector('.cm-panel').scrollTop;

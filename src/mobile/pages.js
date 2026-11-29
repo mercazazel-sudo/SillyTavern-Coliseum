@@ -16,35 +16,61 @@ const range = (name, label, value, min, max) =>
   `<label class="cm-field"><span>${label}: <b data-out="${name}">${value}%</b></span><input type="range" data-field="${name}" min="${min}" max="${max}" value="${value}"></label>`;
 const help = text => `<p class="cm-note">${text}</p>`;
 
-/** env: { settings, shared, sharpApi, paintClasses, chatMenuSetup } */
+/** env: { settings, shared, sharpApi, paintClasses, repaint, chatMenuSetup, cvdType, cvdStrength, setCvd } */
 export function lookPage(env, { redraw }) {
   const { settings, shared } = env;
   let vision = false;
-  const page = {
-    title: () => 'Внешний вид',
+  let list = '';   // '' | 'palette' | 'ava': выбор из списка открывается внутри страницы
+  let listAt = 0;
+
+  const row = (sub, title, value = '') => `<button type="button" class="cm-line" data-sub="${sub}"><span>${title}</span><small>${esc(value)}</small><i>›</i></button>`;
+  const dots = p => `<span class="cm-dots">${['page', 'gold', 'accent'].map(k => `<i style="background:${esc(p.tokens[k])}"></i>`).join('')}</span>`;
+  const palettes = () => {
+    const own = (settings.themes ?? []).map(t => ({ id: t.id, title: t.name, tokens: shared.theme.derive(t.colors).tokens }));
+    return [...shared.theme.list, ...own];
+  };
+  const paletteName = () => palettes().find(p => p.id === settings.theme)?.title ?? shared.theme.list[0]?.title ?? '';
+  const avaName = () => AVATARS.find(([k]) => k === (localStorage.getItem(BIG_AVA_KEY) ?? '0'))?.[1] ?? AVATARS[0][1];
+  const about = { coliseum: 'мрамор, мозаика, арки', camelot: 'камень, зубцы, стрельчатые арки' };
+
+  const visionHtml = () => {
+    const clear = shared.theme.list.filter(p => p.id.startsWith('clear'));
+    return `<h4>Палитры</h4>${help('Для тех, кто путает цвета. Речь, мысли и повествование различаются ещё и по яркости.')}
+      <div class="cm-two">${clear.map(p => `<button type="button" class="cm-swatchcard" data-sub="palette" data-key="${esc(p.id)}" aria-pressed="${p.id === settings.theme}">${dots(p)}<b>${esc(p.title)}</b></button>`).join('')}</div>
+      <h4>Фильтр аватарок</h4>${help('Сдвигает неразличимые цвета на картинках в различимые. Сами файлы не меняются.')}
+      ${modes('cvd', [['off', 'Выкл.'], ['rg', 'Красно-зелёный'], ['by', 'Сине-жёлтый']], env.cvdType())}
+      ${range('cvd', 'Сила', env.cvdStrength(), 0, 100)}
+      <h4>Режим для слабовидящих</h4>${help('Крупнее текст, контрастные цвета, однотонный фон, толстые рамки. Ваша палитра сохраняется.')}
+      ${toggle('data-sub="lv"', !!settings.lowVision, 'Включить')}
+      ${modes('tone', [['dark', 'Тёмная'], ['light', 'Светлая']], settings.lowVisionTone ?? 'dark')}
+      ${range('scale', 'Размер', settings.lowVisionScale ?? 100, 100, 160)}${help('От 100 до 160%.')}`;
+  };
+
+  const main = () => {
+    const nav = localStorage.getItem(NAV_KEY) === 'top' ? 'top' : 'bottom';
+    const current = shared.appearance.current().id;
+    return box('Тема', `<div class="cm-two">${Object.values(shared.appearance.profiles).map(p =>
+        `<button type="button" class="cm-themecard" data-sub="appearance" data-key="${esc(p.id)}" aria-pressed="${p.id === current}"><b>${esc(p.title)}</b><small>${about[p.id] ?? ''}</small></button>`).join('')}</div>`)
+      + box('', row('list-palette', 'Палитра', paletteName()) + row('list-ava', 'Вид аватарок в чате', avaName().toLowerCase())
+        + row('chatmenu', 'Кнопки меню чата') + toggle('data-sub="sharp"', env.sharpApi.isOn(), 'Убрать блюр с изображений'))
+      + box('Положение меню', modes('navpos', [['top', 'Вверху'], ['bottom', 'Внизу']], nav) + help('Боком меню всегда слева.'))
+      + `<section class="cm-card2"><button type="button" class="cm-fold" data-sub="vision" aria-expanded="${vision}">Особенности зрения <span>${vision ? '▴' : '▾'}</span></button>${vision ? visionHtml() : ''}</section>`;
+  };
+
+  const leaveList = () => { list = ''; redraw(listAt); };
+  return {
+    title: () => ({ palette: 'Палитра', ava: 'Аватарки в чате' })[list] ?? 'Внешний вид',
     async load() {},
     html() {
-      const nav = localStorage.getItem(NAV_KEY) === 'top' ? 'top' : 'bottom';
-      const ava_ = localStorage.getItem(BIG_AVA_KEY) ?? '0';
-      const lv = !!settings.lowVision;
-      return box('Тема', modes('appearance', Object.values(shared.appearance.profiles).map(p => [p.id, p.title]), shared.appearance.current().id))
-        + box('Палитра', modes('palette', shared.theme.list.map(p => [p.id, p.title]), settings.theme))
-        + box('Аватарки в чате', modes('avasize', AVATARS, ava_))
-        + box('', toggle('data-sub="sharp"', env.sharpApi.isOn(), 'Убрать блюр с изображений')
-          + '<button type="button" class="cm-plain" data-sub="chatmenu">Кнопки меню чата</button>')
-        + box('Положение меню', modes('navpos', [['top', 'Вверху'], ['bottom', 'Внизу']], nav) + help('Боком меню всегда слева.'))
-        + `<section class="cm-card2"><button type="button" class="cm-fold" data-sub="vision" aria-expanded="${vision}">Особенности зрения <span>${vision ? '▴' : '▾'}</span></button>${vision ? `
-          <h4>Палитры</h4>${help('Для тех, кто путает цвета: речь, мысли и повествование различаются ещё и по яркости.')}
-          ${modes('palette', shared.theme.list.filter(p => p.id.startsWith('clear')).map(p => [p.id, p.title]), settings.theme)}
-          <h4>Фильтр аватарок</h4>${help('Сдвигает неразличимые цвета на картинках в различимые. Файлы не меняются.')}
-          ${modes('cvd', [['off', 'Выкл.'], ['rg', 'Красно-зелёный'], ['by', 'Сине-жёлтый']], env.cvdType())}
-          ${env.cvdType() === 'off' ? '' : range('cvd', 'Сила', env.cvdStrength(), 0, 100)}
-          <h4>Режим для слабовидящих</h4>${help('Крупнее текст, контрастные цвета, однотонный фон, толстые рамки. Ваша палитра сохраняется.')}
-          ${toggle('data-sub="lv"', lv, 'Включить')}
-          ${lv ? modes('tone', [['dark', 'Тёмная'], ['light', 'Светлая']], settings.lowVisionTone ?? 'dark') + range('scale', 'Размер', settings.lowVisionScale ?? 100, 100, 160) : ''}` : ''}</section>`;
+      if (list === 'palette') return box('', palettes().map(p => `<button type="button" class="cm-line" data-sub="palette" data-key="${esc(p.id)}" aria-pressed="${p.id === settings.theme}">${dots(p)}<span>${esc(p.title)}</span></button>`).join(''));
+      if (list === 'ava') return box('', AVATARS.map(([key, title]) => `<button type="button" class="cm-line" data-sub="avasize" data-key="${key}" aria-pressed="${key === (localStorage.getItem(BIG_AVA_KEY) ?? '0')}"><span>${title}</span></button>`).join(''));
+      return main();
     },
+    /** true: «назад» вернул из списка на саму страницу. */
+    back() { if (!list) return false; leaveList(); return true; },
     async click(el) {
       const { sub, key } = el.dataset;
+      if (sub === 'list-palette' || sub === 'list-ava') { listAt = document.getElementById('cm-page').scrollTop; list = sub.slice(5); redraw(0); return; }
       if (sub === 'appearance') { shared.appearance.set(key); env.repaint(); }
       else if (sub === 'palette') shared.theme.set(key);
       else if (sub === 'avasize') { localStorage.setItem(BIG_AVA_KEY, key); env.paintClasses(); env.sharpApi.refresh(); }
@@ -67,7 +93,6 @@ export function lookPage(env, { redraw }) {
     },
     change() {},
   };
-  return page;
 }
 
 /** По карточке на каждый архивный чат: кнопки явно относятся к тому, что видишь. */
