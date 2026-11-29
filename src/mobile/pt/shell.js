@@ -482,7 +482,7 @@ export function startShell(doc, { settings, save, shared }) {
       const chat = state.recent[state.card];
       state.sheet = ''; renderSheet(); renderNav();
       shared.archive.add({ avatar: chat.avatar, file: chat.file, name: chat.name, last: chat.last, items: chat.items });
-      globalThis.toastr?.success?.(`Чат «${esc(chat.name)}» убран в архив.`);
+      globalThis.toastr?.success?.(`Чат «${chat.name}» убран в архив.`);
       loadHome();
     },
     'g-drop': () => {

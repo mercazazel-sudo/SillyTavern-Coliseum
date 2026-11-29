@@ -154,9 +154,9 @@ export function lorePage(book, { redraw, close, scrollTop }) {
     const q = query.toLowerCase();
     return entries().filter(e => `${titleOf(e)} ${e.key?.join(' ')} ${e.content}`.toLowerCase().includes(q))
       .map(e => `<div class="cm-entry${e.disable ? ' cm-off' : ''}">
-        <button type="button" class="cm-entry-open" data-sub="open" data-uid="${e.uid}"><b>${esc(titleOf(e))}</b>
+        <button type="button" class="cm-entry-open" data-sub="open" data-uid="${esc(e.uid)}"><b>${esc(titleOf(e))}</b>
           <small><i class="cm-badge cm-${modeOf(e)}">${MODES[modeOf(e)]}</i>${esc((e.key ?? []).slice(0, 3).join(', '))}</small></button>
-        <button type="button" class="cm-entry-sw" role="switch" aria-checked="${!e.disable}" aria-label="Запись включена" data-sub="flip" data-uid="${e.uid}"><em class="cm-toggle" aria-hidden="true"></em></button>
+        <button type="button" class="cm-entry-sw" role="switch" aria-checked="${!e.disable}" aria-label="Запись включена" data-sub="flip" data-uid="${esc(e.uid)}"><em class="cm-toggle" aria-hidden="true"></em></button>
       </div>`).join('') || '<p class="cm-empty">Записей нет.</p>';
   };
 
@@ -174,7 +174,7 @@ export function lorePage(book, { redraw, close, scrollTop }) {
   const listHtml = () => tabsHtml() + (tab === 'entries' ? entriesHtml() : settingsHtml());
 
   const number = (e, field, label, fallback) =>
-    `<label class="cm-block"><span>${label}</span><input type="number" class="text_pole" data-field="${field}" value="${e[field] ?? fallback}"></label>`;
+    `<label class="cm-block"><span>${label}</span><input type="number" class="text_pole" data-field="${field}" value="${esc(e[field] ?? fallback)}"></label>`;
 
   const entryHtml = e => {
     const mode = modeOf(e);

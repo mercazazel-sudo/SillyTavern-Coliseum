@@ -328,3 +328,19 @@ html body.col-mob[data-col-appearance="camelot"] .cm-me-box::after {
   html body.col-mob .cm-me-box::after { content: none; }
 }
 html body.col-mob[data-col-appearance="camelot"] .cm-me-text small { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+
+/* панель только из значков: названия остаются в aria-label для экранных чтецов */
+html body.col-mob #cm-nav button span { display: none; }
+html body.col-mob #cm-nav button svg { width: 28px; height: 28px; }
+
+/*
+ * Режим для слабовидящих: телефонные размеры заданы в пикселях и сами за --col-fs не следуют.
+ * Страницы и шторки увеличиваются целиком (zoom переносит строки заново), в чате растёт кегль.
+ */
+html body.col-mob.col-lv #cm-page > *, html body.col-mob.col-lv #cm-sheet > * > *, html body.col-mob.col-lv #options > * { zoom: var(--col-fs, 1); }
+html body.col-mob.col-lv #chat .mes_text { font-size: calc(17px * var(--col-fs, 1)); }
+html body.col-mob.col-lv #chat .name_text, html body.col-mob.col-lv #send_textarea { font-size: calc(17px * var(--col-fs, 1)); }
+html body.col-mob.col-lv #cm-top h2 { font-size: calc(20px * var(--col-fs, 1)); }
+/* крупному тексту тесно: карточки по две, рисунок у персоны убирается */
+html body.col-mob.col-lv .cm-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body.col-mob.col-lv .cm-me-box::after { content: none; }
