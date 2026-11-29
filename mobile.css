@@ -309,3 +309,22 @@ html body.col-mob #cm-page .cm-li .cm-more { flex: none; width: 40px; align-self
 
 /* длинные имена в архиве обрезаются многоточием */
 html body.col-mob .cm-arc b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 19px var(--col-f-head); }
+
+/*
+ * Рисунок справа от имени персоны: статуя в Колизее, спящий дракон в Камелоте. Маска красится цветом палитры.
+ * Это обычный участник строки, а не слой поверх: имя переносится и под рисунок не заезжает.
+ */
+html body.col-mob .cm-me-box::after {
+  content: ""; order: 1; flex: none; align-self: flex-end; margin-bottom: -12px;   /* встаёт на черту над миниатюрами */
+  width: min(80px, calc(100vw - 262px)); aspect-ratio: 373 / 600; background: var(--col-gold); opacity: .45; pointer-events: none;
+  -webkit-mask: url("./assets/mobile/statue-mask.png") center bottom / contain no-repeat; mask: url("./assets/mobile/statue-mask.png") center bottom / contain no-repeat;
+}
+html body.col-mob .cm-me-box .cm-minis { order: 2; }
+html body.col-mob[data-col-appearance="camelot"] .cm-me-box::after {
+  width: min(128px, calc(100vw - 262px)); aspect-ratio: 765 / 420;
+  -webkit-mask-image: url("./assets/mobile/dragon-sleep-mask.png"); mask-image: url("./assets/mobile/dragon-sleep-mask.png");
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  html body.col-mob .cm-me-box::after { content: none; }
+}
+html body.col-mob[data-col-appearance="camelot"] .cm-me-text small { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
