@@ -6,7 +6,7 @@
  * Chrome на Android пропускает записи, добавленные без касания, причём один такой push портит и весь уже положенный
  * запас. Поэтому запас кладём только по настоящему касанию, а после «назад» не досыпаем, пока он не кончился.
  */
-import { report } from '../core/guard.js';
+import { report } from './st.js';
 
 const RESERVE = 5;   // столько «назад» подряд выдержим без единого касания
 
@@ -16,19 +16,19 @@ export function startBackButton(win, { step }) {
   let leaving = false;   // человек решил уйти: записи не восстанавливаем, пока он снова не коснётся экрана
   let timer = 0;
 
-  // colDepth: сколько наших записей лежит под текущей (после перезагрузок страницы они накапливаются)
-  const depth = () => history.state?.colDepth ?? 0;
+  // mtDepth: сколько наших записей лежит под текущей (после перезагрузок страницы они накапливаются)
+  const depth = () => history.state?.mtDepth ?? 0;
 
   // записи, оставшиеся после перезагрузки страницы, своими не считаем: шаг назад по ним перезагрузил бы Таверну ещё раз
-  if (history.state?.colBack) history.replaceState({ ...history.state, colBack: false }, '');
+  if (history.state?.mtBack) history.replaceState({ ...history.state, mtBack: false }, '');
   const floor = depth();
-  const own = () => (history.state?.colBack ? depth() - floor : 0);
+  const own = () => (history.state?.mtBack ? depth() - floor : 0);
 
   const fill = want => {
     try {
       if (leaving) return;
       level = own();
-      for (; level < want; level++) history.pushState({ ...history.state, colBack: true, colDepth: depth() + 1 }, '');
+      for (; level < want; level++) history.pushState({ ...history.state, mtBack: true, mtDepth: depth() + 1 }, '');
     } catch (error) { report('кнопка «назад»', error); }
   };
   const keep = () => { if (own() === 0) fill(1); };   // без касания добавляем только самую нужную запись
@@ -67,7 +67,7 @@ export function startBackButton(win, { step }) {
       history.go(-(depth() + 1));
       win.setTimeout(() => {
         for (const type of SIGNS) win.removeEventListener(type, mark);
-        if (gone || !leaving || !history.state?.colBack) return;   // коснулся экрана — значит, остался
+        if (gone || !leaving || !history.state?.mtBack) return;   // коснулся экрана — значит, остался
         history.go(-depth());   // сразу на самую нижнюю свою запись: следующее «назад» уже закроет
         stuck();
       }, 1500);

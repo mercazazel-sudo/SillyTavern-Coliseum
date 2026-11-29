@@ -1,0 +1,482 @@
+/* Перенесено из Pocket Tavern (style.css); облик Колизея поверх в mobile.css. */
+/* Всё живёт под html body.col-mob: нет класса, нет темы. Шрифты подключает shell.js. */
+
+#cm-top, #cm-page, #cm-nav, #cm-sheet, #cm-wall { display: none; }
+/* у html в Таверне transform при нулевой высоте: без этого всё, что прижато к низу, уезжает вверх */
+html:has(> html body.col-mob) { height: 100dvh; }
+
+
+html body.col-mob {
+  --cm-top-h: calc(62px + env(safe-area-inset-top));
+  --cm-nav-h: calc(60px + env(safe-area-inset-bottom));
+  --cm-st: var(--cm-top-h);
+  --cm-sb: var(--cm-nav-h);
+  --cm-head: 'Alegreya SC', serif;
+  --cm-font: 'Alegreya', serif;
+  --mainFontFamily: 'Alegreya', serif;
+  --SmartThemeBodyColor: var(--cm-text);
+  --SmartThemeEmColor: var(--cm-dim);
+  --SmartThemeUnderlineColor: var(--cm-accent);
+  --SmartThemeQuoteColor: var(--cm-text);
+  --SmartThemeBlurTintColor: var(--cm-panel);
+  --SmartThemeChatTintColor: var(--cm-bg);
+  --SmartThemeUserMesBlurTintColor: var(--cm-me);
+  --SmartThemeBotMesBlurTintColor: var(--cm-panel);
+  --SmartThemeBorderColor: var(--cm-line);
+  --SmartThemeShadowColor: transparent;
+  background: var(--cm-bg);
+  color: var(--cm-text);
+  font-family: var(--cm-font);
+}
+html body.col-mob #bg1, html body.col-mob #bg_custom { display: none; }
+
+/* ── родные полосы и значки сверху не нужны, ящики остаются ── */
+html body.col-mob #top-bar { display: none; }
+html body.col-mob #top-settings-holder { height: 0; min-height: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; transform: none; }
+html body.col-mob #top-settings-holder .drawer-toggle { display: none; }
+html body.col-mob #top-settings-holder .drawer-content.openDrawer {
+  position: fixed !important; top: var(--cm-st) !important; left: 0 !important; margin: 0 !important;
+  width: 100dvw !important; height: calc(100dvh - var(--cm-st) - var(--cm-sb)) !important; max-height: none !important;
+  background: var(--cm-panel); border-radius: 0;
+}
+
+/* ── наша оболочка ── */
+html body.col-mob #cm-top { display: flex; align-items: center; gap: 8px; position: fixed; inset: 0 0 auto 0; height: var(--cm-top-h);
+  padding: env(safe-area-inset-top) 12px 0; background: var(--cm-panel); border-bottom: 1px solid var(--cm-line); z-index: 3500; }
+html body.col-mob #cm-top h2 { flex: 1; min-width: 0; margin: 0; font: 400 21px/1.2 var(--cm-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+html body.col-mob :is(#cm-top, #cm-page, #cm-nav, #cm-sheet) button { margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+html body.col-mob :is(#cm-top, #cm-page, #cm-nav, #cm-sheet) button:focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
+html body.col-mob :is(#cm-top, #cm-page, #cm-nav, #cm-sheet) svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+html body.col-mob :is(#cm-top, #cm-page) .cm-ico { min-width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+
+html body.col-mob .cm-ava { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; overflow: hidden;
+  border: 1px solid var(--cm-accent); border-radius: 50%; font: 400 18px var(--cm-head); color: var(--cm-accent); }
+html body.col-mob .cm-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+html body.col-mob #cm-page { display: block; position: fixed; inset: var(--cm-st) 0 var(--cm-sb) 0; overflow-y: auto; padding: 14px 12px; background: transparent; z-index: 2500; font-size: 17px; line-height: 1.45; }
+html body.col-mob #cm-page[hidden] { display: none; }
+html body.col-mob .cm-label { font: 400 16px var(--cm-head); color: var(--cm-dim); margin: 18px 2px 8px; text-align: left; }
+html body.col-mob .cm-label:first-child { margin-top: 0; }
+html body.col-mob .cm-empty { color: var(--cm-dim); margin: 18px 2px; grid-column: 1 / -1; }
+
+html body.col-mob #cm-page .cm-card, html body.col-mob .cm-persona, html body.col-mob #cm-page .cm-tile { background: var(--cm-panel); border: 3px double var(--cm-line); border-radius: 6px; }
+html body.col-mob #cm-page .cm-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin-bottom: 8px; text-align: left; }
+html body.col-mob .cm-card > div, html body.col-mob .cm-now > div { flex: 1; min-width: 0; text-align: left; }
+html body.col-mob .cm-card b, html body.col-mob .cm-now b { display: block; font: 400 18px var(--cm-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body.col-mob .cm-card small, html body.col-mob .cm-now small { display: block; color: var(--cm-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body.col-mob #cm-page .cm-cta { width: 100%; min-height: 50px; margin-top: 14px; background: var(--cm-accent); color: var(--cm-on); border-radius: 6px; font: 400 18px var(--cm-head); }
+
+html body.col-mob .cm-persona { padding: 12px; }
+html body.col-mob .cm-now { display: flex; align-items: center; gap: 12px; }
+html body.col-mob .cm-now .cm-ava { width: 56px; height: 56px; background: var(--cm-me); }
+html body.col-mob .cm-switch { display: flex; gap: 4px; overflow-x: auto; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--cm-line); scrollbar-width: none; }
+html body.col-mob #cm-page .cm-switch button { flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; font-size: 13px; }
+html body.col-mob .cm-switch span:last-child { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html body.col-mob .cm-switch .cm-ava { border-color: var(--cm-line); color: var(--cm-dim); }
+html body.col-mob .cm-switch [aria-pressed="true"] .cm-ava { border: 2px solid var(--cm-accent); color: var(--cm-accent); }
+
+html body.col-mob .cm-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 12px; background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; overflow: hidden; }
+html body.col-mob #cm-page .cm-tabs button { min-height: 46px; font-family: var(--cm-head); color: var(--cm-dim); border-bottom: 3px solid transparent; }
+html body.col-mob #cm-page .cm-tabs button[aria-selected="true"] { color: var(--cm-accent); border-bottom-color: var(--cm-accent); }
+html body.col-mob .cm-tile small { color: var(--cm-accent); }
+/* имена лорбуков длинные и с общим началом: переносим целиком, а не режем */
+html body.col-mob #cm-page .cm-tile[data-book] b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; font-size: 16px; }
+html body.col-mob #cm-page .cm-tile[aria-pressed="true"] { border-color: var(--cm-accent); }
+html body.col-mob #cm-page .cm-search { width: 100%; height: 46px; margin: 0 0 10px; padding: 0 12px; font-size: 17px; background: var(--cm-panel); }
+html body.col-mob .cm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body.col-mob #cm-page .cm-tile { min-width: 0; padding: 14px 8px; text-align: center; }
+html body.col-mob .cm-tile .cm-ava { width: 76px; height: 76px; margin: 0 auto 8px; font-size: 30px; }
+html body.col-mob .cm-tile b { display: block; font: 400 18px var(--cm-head); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+html body.col-mob #cm-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset: auto 0 0 0; height: var(--cm-nav-h);
+  padding: 4px 4px env(safe-area-inset-bottom); background: var(--cm-panel); border-top: 1px solid var(--cm-line); z-index: 4200; }
+html body.col-mob #cm-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--cm-dim); }
+html body.col-mob #cm-nav button[aria-current="page"] { color: var(--cm-accent); }
+
+html body.col-mob #cm-sheet { display: flex; align-items: flex-end; position: fixed; inset: 0 0 var(--cm-sb) 0; background: rgb(0 0 0 / .55); z-index: 4100; }
+html body.col-mob #cm-sheet[hidden] { display: none; }
+html body.col-mob .cm-panel { width: 100%; max-height: 100%; overflow-y: auto; padding: 8px 12px 12px; background: var(--cm-panel); border-top: 2px solid var(--cm-accent); border-radius: 18px 18px 0 0; }
+html body.col-mob .cm-grip { width: 44px; height: 4px; margin: 0 auto 8px; background: var(--cm-line); border-radius: 4px; }
+html body.col-mob #cm-sheet .cm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; text-align: left; border-bottom: 1px solid var(--cm-line); font-size: 17px; }
+html body.col-mob .cm-row span { flex: 1; }
+html body.col-mob .cm-row small { color: var(--cm-dim); }
+
+/* ── фон: слой позади всего ── */
+html body.col-mob #cm-wall { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--cm-bg); pointer-events: none; }
+html body.col-mob #cm-wall :is(i, b) { position: absolute; inset: 0; }
+html body.col-mob #cm-wall i { background-size: cover; background-repeat: no-repeat; }
+html body.col-mob #cm-wall b { background: var(--cm-bg); }
+/* заголовки лежат прямо на фоне: подложка, чтобы читались на любой картинке */
+html body.col-mob #cm-page .cm-label, html body.col-mob #cm-page .cm-empty { width: fit-content; padding: 1px 8px; background: var(--cm-panel); border-radius: 4px; }
+html body.col-mob #cm-page .cm-label { margin-left: 0; }
+
+/* лист «Фон»: без затемнения, чтобы видеть, что меняется */
+html body.col-mob #cm-sheet[data-kind="bg"] { background: transparent; }
+html body.col-mob #cm-sheet[data-kind="bg"] .cm-panel { max-height: 60%; }
+html body.col-mob .cm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+html body.col-mob #cm-sheet .cm-modes button { min-height: 48px; padding: 4px; border: 1px solid var(--cm-line); border-radius: 6px; line-height: 1.2; }
+html body.col-mob #cm-sheet .cm-modes button[aria-pressed="true"] { border-color: var(--cm-accent); color: var(--cm-accent); }
+html body.col-mob .cm-gallery { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 64px; gap: 6px; max-height: 204px; overflow-y: auto; margin-bottom: 10px; }
+html body.col-mob #cm-sheet .cm-gallery button { min-width: 0; height: 64px; overflow: hidden; border: 2px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob #cm-sheet .cm-gallery button[aria-pressed="true"] { border-color: var(--cm-accent); }
+html body.col-mob .cm-gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html body.col-mob .cm-note { margin: 0 0 10px; color: var(--cm-dim); }
+html body.col-mob .cm-field { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; }
+html body.col-mob .cm-field span { flex: 0 0 8.5em; text-align: left; }
+html body.col-mob .cm-field input[type="range"] { flex: 1; min-width: 0; margin: 0; }
+html body.col-mob .cm-field input[type="color"] { width: 64px; height: 44px; padding: 2px; background: none; border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-file { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; margin: 0 0 6px;
+  background: var(--cm-accent); color: var(--cm-on); border-radius: 6px; cursor: pointer; }
+html body.col-mob .cm-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+html body.col-mob #cm-sheet .cm-plain { width: 100%; min-height: 48px; color: var(--cm-dim); }
+
+/* ── чат ── */
+html body.col-mob #sheld { position: fixed !important; top: var(--cm-st) !important; left: 0 !important; width: 100dvw !important; max-width: 100dvw;
+  height: calc(100dvh - var(--cm-st) - var(--cm-sb)) !important; max-height: none !important; margin: 0 !important; }
+html body.col-mob #sheld { background: transparent; }
+html body.col-mob #chat { padding: 14px 12px 0; background: transparent; border: 0; backdrop-filter: none; }
+html body.col-mob #chat .mes { display: block; position: relative; margin: 0 0 14px; padding: 10px 12px; background: var(--cm-panel); border: 3px double var(--cm-line); border-radius: 6px; }
+html body.col-mob #chat .mes[is_user="true"] { margin-left: 36px; background: var(--cm-me); }
+html body.col-mob #chat .mesAvatarWrapper { position: absolute; top: 10px; left: 12px; width: 32px; padding: 0; }
+html body.col-mob #chat .mesAvatarWrapper .avatar, html body.col-mob #chat .mesAvatarWrapper .avatar img { width: 32px; height: 32px; border-radius: 50%; }
+html body.col-mob #chat .mesAvatarWrapper :is(.mesIDDisplay, .mes_timer, .tokenCounterDisplay) { display: none; }
+html body.col-mob #chat .mes_block { width: 100%; padding: 0; overflow: visible; }
+html body.col-mob #chat .ch_name { min-height: 32px; padding-left: 40px; align-items: center; }
+html body.col-mob #chat .name_text { font: 400 17px var(--cm-head); color: var(--cm-accent); }
+html body.col-mob #chat .timestamp { display: none; }
+html body.col-mob #chat .mes_text { padding: 6px 0 0; font-size: 17px; line-height: 1.45; }
+html body.col-mob #chat .mes_buttons .mes_button { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+html body.col-mob #chat .last_mes { padding-bottom: 40px; }
+html body.col-mob #chat .swipe_left { position: absolute; left: auto; right: 104px; bottom: 6px; top: auto; }
+html body.col-mob #chat .swipeRightBlock { position: absolute; right: 8px; bottom: 6px; flex-direction: row-reverse !important; align-items: center; gap: 10px; }
+html body.col-mob #chat .swipeRightBlock .swipe_right { position: static; }
+
+html body.col-mob #form_sheld { padding: 0; margin: 0; }
+html body.col-mob #send_form { padding: 8px; background: var(--cm-panel); border: 0; border-top: 1px solid var(--cm-line); border-radius: 0; }
+html body.col-mob #send_textarea { min-height: 44px; background: var(--cm-bg); border: 1px solid var(--cm-line); border-radius: 6px; font-size: 17px; }
+/* одна кнопка меню слева: родная кнопка чата со значком палочки, отдельная палочка спрятана */
+html body.col-mob #extensionsMenuButton { display: none !important; }
+html body.col-mob #options_button { display: flex !important; }
+html body.col-mob #options_button::before { content: "\f142"; }
+html body.col-mob #leftSendForm, html body.col-mob #rightSendForm { align-self: flex-end; flex: 0 0 auto; width: auto !important; flex-wrap: nowrap !important; }
+/* показывать или прятать эти кнопки решает Таверна: задаём только размер и выравнивание */
+html body.col-mob :is(#options_button, #send_but, #mes_stop, #mes_continue, #mes_impersonate) { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; align-content: center; text-align: center; }
+/* отправка: контурный конверт без плашки */
+html body.col-mob #send_but { background: none; color: var(--cm-accent); margin-left: 6px; }
+html body.col-mob #send_but::before { content: ""; width: 30px; height: 30px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2'/%3E%3Cpath d='M3 7l9 7 9-7'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2'/%3E%3Cpath d='M3 7l9 7 9-7'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* родные меню чата и «палочки»: листом над нижней панелью */
+html body.col-mob :is(#options, #extensionsMenu) { position: fixed !important; inset: auto 0 var(--cm-sb) 0 !important; transform: none !important;
+  width: 100% !important; max-width: 100%; max-height: 60dvh; overflow-y: auto; margin: 0; z-index: 4300;
+  background: var(--cm-panel); border: 0; border-top: 2px solid var(--cm-accent); border-radius: 18px 18px 0 0; }
+
+/* на главной и в списке персонажей чат под нашей страницей не должен ловить фокус */
+html body.col-mob:not([data-cm-view="chat"]) #sheld { visibility: hidden; }
+
+/* ── меню чата: расширения внутри ── */
+html body.col-mob #options #extensionsMenu { display: block !important; position: static !important; inset: auto !important; transform: none !important; opacity: 1 !important;
+  width: 100% !important; max-height: none; overflow: visible; margin: 0; padding: 0; background: none; border: 0; border-top: 1px solid var(--cm-line); border-radius: 0; box-shadow: none; }
+html body.col-mob #options .options-content > a, html body.col-mob #options #extensionsMenu .list-group-item { min-height: 44px; align-items: center; }
+html body.col-mob #options .cm-hidden-item { display: none !important; }
+
+/* персона в шапке чата */
+html body.col-mob #cm-top .cm-me .cm-ava { width: 36px; height: 36px; font-size: 15px; border-width: 2px; }
+
+/* лист «Кнопки меню чата» */
+html body.col-mob .cm-modes.cm-two { grid-template-columns: 1fr 1fr; }
+html body.col-mob .cm-panel .cm-label { margin-top: 8px; }
+html body.col-mob .cm-row > i { width: 22px; text-align: center; }
+html body.col-mob .cm-toggle { position: relative; flex: none; width: 44px; height: 24px; border: 1px solid var(--cm-line); border-radius: 12px; }
+html body.col-mob .cm-toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--cm-dim); border-radius: 50%; }
+html body.col-mob [aria-checked="true"] .cm-toggle { background: var(--cm-accent); border-color: var(--cm-accent); }
+html body.col-mob [aria-checked="true"] .cm-toggle::after { left: 23px; background: var(--cm-on); }
+html body.col-mob #options { bottom: calc(var(--cm-sb) + var(--cm-form-h, 62px)) !important; max-height: calc(100dvh - var(--cm-st) - var(--cm-sb) - var(--cm-form-h, 62px) - 40px) !important; }
+html body.col-mob .cm-row .cm-ava { flex: 0 0 40px; width: 40px; height: 40px; }
+html body.col-mob #options a, html body.col-mob #options .list-group-item { opacity: 1; }
+
+/* ── читаемость родных полей: затемнения Таверны рассчитаны на тёмную тему ── */
+html body.col-mob { --black30a: var(--cm-bg); --white20a: color-mix(in srgb, var(--cm-text) 14%, transparent);
+  --white30a: color-mix(in srgb, var(--cm-text) 40%, transparent); --white50a: color-mix(in srgb, var(--cm-text) 55%, transparent);
+  --grey30a: var(--cm-me); --grey70: var(--cm-dim); --grey7070a: var(--cm-dim); }
+html body.col-mob :is(.text_pole, select, textarea, input[type="search"], input[type="number"], .select2-selection) { color: var(--cm-text); border: 1px solid var(--cm-line); }
+html body.col-mob .drawer-content :is(.standoutHeader, .inline-drawer-header) { background: var(--cm-me); border: 1px solid var(--cm-line); color: var(--cm-text); }
+html body.col-mob .drawer-content :is(h3, h4, strong, span, label, small) { text-shadow: none; }
+html body.col-mob .drawer-content [class*="completion_prompt_manager"] { color: var(--cm-text); }
+/* подсказка про ползунки висела поверх заголовка пресетов */
+html body.col-mob #clickSlidersTips { position: static; margin: 0 0 6px; }
+
+/* ── карточки внутренних страниц ── */
+html body.col-mob .cm-card2 { margin-bottom: 12px; padding: 12px; background: var(--cm-panel); border: 3px double var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-card2 h4 { margin: 0 0 8px; font: 400 17px var(--cm-head); text-align: left; color: var(--cm-accent); }
+html body.col-mob .cm-block { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0 0 10px; text-align: left; }
+html body.col-mob .cm-block > span { font-size: 14px; color: var(--cm-dim); }
+html body.col-mob #cm-page .cm-block :is(input, select, textarea) { width: 100%; min-height: 44px; margin: 0; padding: 8px 10px; font: 17px/1.4 var(--cm-font); background: var(--cm-bg); }
+html body.col-mob .cm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body.col-mob .cm-note { color: var(--cm-dim); }
+html body.col-mob #cm-page .cm-card2 .cm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; text-align: left; }
+html body.col-mob #cm-page .cm-plain { display: block; width: 100%; min-height: 46px; margin-top: 6px; color: var(--cm-dim); border: 1px solid var(--cm-line); border-radius: 6px; background: var(--cm-panel); }
+html body.col-mob #cm-page .cm-danger { color: #c0453f; }
+html body.col-mob #cm-page .cm-cta:disabled { opacity: .55; cursor: default; }
+
+/* персона */
+html body.col-mob .cm-hero { text-align: center; }
+html body.col-mob .cm-portrait .cm-ava { width: 128px; height: 160px; margin: 0 auto; font-size: 44px; border-width: 2px; border-radius: 90px 90px 6px 6px; }
+html body.col-mob .cm-hero h3 { margin: 10px 0 0; font: 400 24px var(--cm-head); }
+html body.col-mob .cm-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+html body.col-mob #cm-page .cm-actions button { min-height: 44px; border: 1px solid var(--cm-line); border-radius: 6px; font-size: 15px; }
+html body.col-mob .cm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; text-align: left; }
+html body.col-mob #cm-page .cm-tags button { min-height: 40px; padding: 0 12px; border: 1px solid var(--cm-accent); border-radius: 20px; }
+
+/* лорбук */
+html body.col-mob .cm-entry { display: flex; align-items: stretch; margin-bottom: 8px; background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob #cm-page .cm-entry-open { flex: 1; min-width: 0; padding: 10px 12px; text-align: left; }
+html body.col-mob .cm-entry-open b { display: block; font: 400 17px/1.25 var(--cm-head); overflow-wrap: anywhere; }
+html body.col-mob .cm-entry-open small { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--cm-dim); white-space: nowrap; overflow: hidden; }
+html body.col-mob #cm-page .cm-entry-sw { flex: none; width: 66px; display: grid; place-items: center; border-left: 1px solid var(--cm-line); }
+html body.col-mob .cm-entry.cm-off .cm-entry-open { opacity: .55; }
+html body.col-mob .cm-badge { flex: none; padding: 1px 8px; font-style: normal; font-size: 12px; border: 1px solid var(--cm-line); border-radius: 10px; }
+html body.col-mob .cm-badge.cm-always { border-color: var(--cm-accent); color: var(--cm-accent); }
+
+/* лист персонажа */
+html body.col-mob .cm-sheet-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--cm-line); }
+html body.col-mob .cm-sheet-head b { font: 400 20px var(--cm-head); text-align: left; }
+html body.col-mob #cm-page .cm-modes button { min-height: 46px; padding: 4px; border: 1px solid var(--cm-line); border-radius: 6px; line-height: 1.2; }
+html body.col-mob #cm-page .cm-modes button[aria-pressed="true"] { background: var(--cm-accent); border-color: var(--cm-accent); color: var(--cm-on); }
+html body.col-mob #completion_prompt_manager :is(.prompt-manager-toggle-action, .prompt-manager-edit-action, .prompt-manager-detach-action) { opacity: 1; }
+
+/* ── расширения ── */
+html body.col-mob #cm-page .cm-tabs2 { grid-template-columns: 1fr 1fr; }
+html body.col-mob #cm-page .cm-ext { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-bottom: 6px; padding: 8px 12px; text-align: left;
+  background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-ext > span { flex: 1; min-width: 0; }
+html body.col-mob .cm-ext b { display: block; font: 400 17px/1.25 var(--cm-head); overflow-wrap: anywhere; }
+html body.col-mob .cm-ext small { display: block; color: var(--cm-dim); }
+html body.col-mob .cm-dot { flex: none; width: 10px; height: 10px; border: 1px solid var(--cm-dim); border-radius: 50%; }
+html body.col-mob .cm-dot.cm-live-dot { background: var(--cm-accent); border-color: var(--cm-accent); }
+html body.col-mob #cm-page > .cm-cta { margin: 0 0 12px; }
+html body.col-mob .cm-native { text-align: left; font-size: 16px; }
+html body.col-mob .cm-native > .inline-drawer { margin-bottom: 8px; padding: 10px; background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-native .inline-drawer-header { background: var(--cm-me); border: 1px solid var(--cm-line); border-radius: 6px; padding: 8px 10px; color: var(--cm-text); }
+html body.col-mob .cm-native :is(.text_pole, select, textarea) { color: var(--cm-text); border: 1px solid var(--cm-line); }
+
+/* ── все чаты ── */
+html body.col-mob .cm-recent { display: flex; gap: 6px; margin-bottom: 8px; }
+html body.col-mob #cm-page .cm-recent .cm-card { flex: 1; min-width: 0; margin: 0; }
+html body.col-mob #cm-page .cm-recent .cm-all { flex: none; width: 62px; padding: 0 4px; font-size: 14px; line-height: 1.2; color: var(--cm-accent);
+  background: var(--cm-panel); border: 3px double var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-chat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 8px 12px; background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob .cm-chat-head b { font: 400 20px var(--cm-head); text-align: left; }
+html body.col-mob .cm-chat p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0; font-size: 15px; }
+html body.col-mob #cm-page .cm-chat[aria-current="true"] { border-color: var(--cm-accent); }
+
+/* ── папки лорбуков, импорт ── */
+html body.col-mob .cm-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+html body.col-mob #cm-page .cm-tool { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin: 0; padding: 0 8px; font-size: 16px;
+  background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 6px; cursor: pointer; }
+html body.col-mob .cm-tool input[type="file"] { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+html body.col-mob .cm-crumb { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+html body.col-mob .cm-crumb b { min-width: 0; overflow-wrap: anywhere; font: 400 19px var(--cm-head); }
+html body.col-mob .cm-grid .cm-wide { grid-column: 1 / -1; margin: 6px 0 0; }
+html body.col-mob .cm-folder i { display: block; margin: 6px auto 10px; font-size: 54px; color: var(--cm-accent); }
+html body.col-mob #cm-page .cm-tile[data-folder] b { white-space: normal; overflow-wrap: anywhere; font-size: 16px; }
+
+/* кнопка «Чаты» у карточки: значок над подписью, лёгкий оттенок акцента */
+html body.col-mob #cm-page .cm-recent .cm-all { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 64px; font: 400 14px var(--cm-head);
+  background: color-mix(in srgb, var(--cm-accent) 14%, var(--cm-panel)); border: 1px solid color-mix(in srgb, var(--cm-accent) 55%, var(--cm-line)); }
+html body.col-mob #cm-page .cm-recent .cm-all i { font-size: 19px; }
+html body.col-mob #cm-page .cm-recent .cm-all:active { background: color-mix(in srgb, var(--cm-accent) 30%, var(--cm-panel)); }
+
+/* ── карточка персонажа и связи лорбуков ── */
+html body.col-mob #cm-page .cm-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; text-align: left; font: 400 17px var(--cm-head); color: var(--cm-accent); }
+html body.col-mob #cm-page .cm-fold[aria-expanded="true"] { margin-bottom: 10px; }
+html body.col-mob .cm-save { position: sticky; bottom: -14px; display: flex; align-items: center; gap: 10px; margin: 0 -12px -14px; padding: 8px 12px; background: var(--cm-panel); border-top: 1px solid var(--cm-line); }
+html body.col-mob .cm-save span { flex: 1; color: var(--cm-dim); text-align: left; }
+html body.col-mob #cm-page .cm-save .cm-cta { width: auto; margin: 0; padding: 0 22px; min-height: 44px; }
+html body.col-mob .cm-link { display: flex; gap: 6px; margin-bottom: 6px; }
+html body.col-mob #cm-page .cm-link button { min-height: 44px; border: 1px solid var(--cm-line); border-radius: 6px; }
+html body.col-mob #cm-page .cm-link-open { flex: 1; min-width: 0; padding: 6px 10px; text-align: left; overflow-wrap: anywhere; }
+html body.col-mob #cm-page .cm-link-x { flex: none; width: 44px; font-size: 20px; color: #c0453f; }
+
+/* ── палитры: квадраты и конструктор ── */
+html body.col-mob .cm-pal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+html body.col-mob .cm-pal-head b { font: 400 19px var(--cm-head); }
+html body.col-mob #cm-sheet .cm-pal-add { width: 44px; height: 44px; display: grid; place-items: center; font-size: 19px; color: var(--cm-accent); border: 1px solid var(--cm-accent); border-radius: 8px; }
+html body.col-mob .cm-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+html body.col-mob #cm-sheet .cm-swatch { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+html body.col-mob .cm-swatch > span { position: relative; display: block; aspect-ratio: 1; border: 2px solid; border-radius: 10px; overflow: hidden; }
+html body.col-mob .cm-swatch i { position: absolute; left: 12%; right: 12%; top: 14%; height: 40%; display: grid; place-items: center; border: 1px solid; border-radius: 6px; font: normal 400 20px var(--cm-head); }
+html body.col-mob .cm-swatch b { position: absolute; left: 12%; bottom: 12%; width: 22%; aspect-ratio: 1; border-radius: 50%; }
+html body.col-mob .cm-swatch u { position: absolute; right: 12%; bottom: 14%; width: 46%; height: 18%; border-radius: 5px; text-decoration: none; }
+html body.col-mob .cm-swatch[aria-pressed="true"] > span { outline: 3px solid var(--cm-accent); outline-offset: 2px; }
+html body.col-mob .cm-swatch em { font-style: normal; font-size: 14px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html body.col-mob #cm-sheet[data-kind="constructor"] { background: transparent; }
+html body.col-mob #cm-sheet[data-kind="constructor"] .cm-panel { max-height: 65%; }
+html body.col-mob .cm-colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; }
+html body.col-mob .cm-colors label { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; font-size: 13px; text-align: center; }
+html body.col-mob .cm-colors input[type="color"] { width: 100%; height: 48px; padding: 2px; background: none; border: 1px solid var(--cm-line); border-radius: 8px; }
+html body.col-mob .cm-field input[type="text"] { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 10px; }
+html body.col-mob #cm-sheet .cm-modes button.cm-primary { background: var(--cm-accent); border-color: var(--cm-accent); color: var(--cm-on); }
+/* родные сообщения шириной 100%: с отступом слева они вылезали за край */
+html body.col-mob #chat .mes { width: auto; }
+
+/* имя, аватар, теги, удаление */
+html body.col-mob .cm-hero .cm-pair { margin-top: 8px; }
+html body.col-mob #cm-page .cm-hero .cm-plain { margin: 0; }
+html body.col-mob #cm-page .cm-upload { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+html body.col-mob .cm-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+html body.col-mob .cm-addtag { display: flex; gap: 6px; }
+html body.col-mob .cm-addtag input { flex: 1; min-width: 0; min-height: 44px; margin: 0; }
+html body.col-mob #cm-page .cm-addtag .cm-plain { width: auto; margin: 0; padding: 0 14px; }
+html body.col-mob #cm-page .cm-gap { margin: 0 0 12px; }
+/* карточки Библиотеки квадратные; на широком окне колонок становится больше, а не квадраты крупнее */
+html body.col-mob .cm-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+html body.col-mob #cm-page .cm-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1 / 1; padding: 8px; }
+html body.col-mob #cm-page .cm-tile b { max-width: 100%; }
+html body.col-mob #cm-page .cm-tile[data-folder] i { margin: 0 auto 8px; }
+
+/* ── меню: четыре квадрата ── */
+html body.col-mob .cm-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 0 8px; }
+html body.col-mob #cm-sheet .cm-menu-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; aspect-ratio: 1 / 1; max-height: 180px; width: 100%; padding: 8px;
+  font: 400 17px/1.2 var(--cm-head); text-align: center; background: var(--cm-bg); border: 1px solid var(--cm-line); border-radius: 10px; }
+html body.col-mob .cm-menu-tile i { font-size: 36px; color: var(--cm-accent); }
+html body.col-mob .cm-sub-head { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--cm-line); }
+html body.col-mob .cm-sub-head b { font: 400 19px var(--cm-head); }
+html body.col-mob #cm-sheet .cm-back { width: 44px; height: 44px; display: grid; place-items: center; }
+html body.col-mob .cm-swatches.cm-themes { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+html body.col-mob .cm-look-classic i, html body.col-mob .cm-look-classic em { font-family: 'Alegreya SC', serif !important; }
+html body.col-mob .cm-look-tech i, html body.col-mob .cm-look-tech em { font-family: 'Russo One', sans-serif !important; }
+html body.col-mob .cm-look-tech > span, html body.col-mob .cm-look-tech i { border-radius: 0; }
+
+/* ═════ тема «Техно»: форма из макета киберпанка ═════ */
+html body.col-mob.cm-theme-tech { --cm-head: 'Russo One', sans-serif; --cm-font: 'Exo 2', sans-serif; --mainFontFamily: 'Exo 2', sans-serif;
+  --cm-cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+html body.col-mob.cm-theme-tech #cm-page, html body.col-mob.cm-theme-tech #chat .mes_text, html body.col-mob.cm-theme-tech #send_textarea { font-size: 15px; }
+html body.col-mob.cm-theme-tech #cm-top h2 { text-transform: uppercase; font-size: 18px; }
+/* срезанные углы и одна тонкая рамка вместо двойной */
+html body.col-mob.cm-theme-tech :is(.cm-card, .cm-tile, .cm-cta, .cm-persona, .cm-card2, .cm-ext, .cm-entry, .cm-chat-head, .cm-tool, .cm-all, .cm-menu-tile),
+html body.col-mob.cm-theme-tech #chat .mes, html body.col-mob.cm-theme-tech #send_but { border-width: 1px; border-style: solid; border-radius: 0; clip-path: var(--cm-cut); }
+html body.col-mob.cm-theme-tech #chat .mes { border-width: 0 0 0 3px; border-left-color: var(--cm-accent); }
+html body.col-mob.cm-theme-tech :is(.cm-persona, .cm-card2) { border-width: 0 0 0 3px; border-left-color: var(--cm-accent); }
+html body.col-mob.cm-theme-tech :is(.cm-ava, .cm-portrait .cm-ava, .cm-dot) { border-radius: 0; }
+html body.col-mob.cm-theme-tech #chat .mesAvatarWrapper :is(.avatar, .avatar img) { border-radius: 0 !important; }
+html body.col-mob.cm-theme-tech :is(.text_pole, textarea, select, input, .cm-tabs, .cm-plain, .cm-modes button, .cm-badge, .cm-label, .cm-pal-add, .cm-actions button, .cm-tags button, .cm-link button),
+html body.col-mob.cm-theme-tech .cm-swatch > span, html body.col-mob.cm-theme-tech .cm-swatch i, html body.col-mob.cm-theme-tech .drawer-content :is(.menu_button, .inline-drawer-header, .standoutHeader) { border-radius: 0 !important; }
+html body.col-mob.cm-theme-tech :is(.cm-panel, #options) { border-radius: 0 !important; }
+html body.col-mob.cm-theme-tech :is(.cm-toggle, .cm-toggle::after, .cm-grip) { border-radius: 0; }
+
+/* ── в чате нижней панели нет: не мешает печатать; назад — стрелкой в шапке ── */
+html body.col-mob[data-cm-view="chat"] { --cm-st: var(--cm-top-h); --cm-sb: env(safe-area-inset-bottom); }
+html body.col-mob[data-cm-view="chat"] #cm-nav { display: none; }
+
+/* ── меню сверху: под шапкой ── */
+html body.col-mob.cm-nav-top { --cm-st: calc(var(--cm-top-h) + 60px); --cm-sb: env(safe-area-inset-bottom); }
+html body.col-mob.cm-nav-top[data-cm-view="chat"] { --cm-st: var(--cm-top-h); }
+html body.col-mob.cm-nav-top #cm-nav { inset: var(--cm-top-h) 0 auto 0; height: 60px; padding: 4px; border-top: 0; border-bottom: 1px solid var(--cm-line); }
+/* листы при меню сверху по-прежнему выезжают снизу и накрывают весь низ */
+html body.col-mob.cm-nav-top #cm-sheet { inset: var(--cm-st) 0 0 0; }
+/* правила классики с #cm-page сильнее общих: повторяем рамку «Техно» с той же силой */
+html body.col-mob.cm-theme-tech #cm-page :is(.cm-card, .cm-tile, .cm-all) { border-width: 1px; border-style: solid; border-radius: 0; }
+html body.col-mob.cm-nav-top .cm-panel { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+/* конверт и в «Техно» без плашки и рамки */
+html body.col-mob.cm-theme-tech #send_but { border: 0; clip-path: none; }
+html body.col-mob #clickSlidersTips { padding-right: 30px; box-sizing: border-box; }
+
+/* ── «Техно»: пиксельный шрифт в заголовках и глитч на крупном ── */
+html body.col-mob.cm-theme-tech { --cm-head: 'Tiny5', monospace; --cm-g1: #ff2a9d; --cm-g2: var(--cm-accent); }
+/* второй цвет считается от акцента палитры; старым браузерам остаётся малиновый */
+@supports (color: oklch(from red l c h)) {
+  html body.col-mob.cm-theme-tech { --cm-g1: oklch(from var(--cm-accent) 0.66 0.27 calc(h + 155)); }
+}
+html body.col-mob.cm-theme-tech #cm-top h2 { font-size: 22px; }
+html body.col-mob.cm-theme-tech :is(.cm-label, .cm-fold) { font-size: 18px; text-transform: uppercase; }
+html body.col-mob.cm-theme-tech :is(.cm-card b, .cm-now b, .cm-tile b, .cm-ext b, .cm-entry-open b, #chat .name_text, .cm-card2 h4) { font-size: 19px; }
+html body.col-mob.cm-theme-tech :is(.cm-sheet-head b, .cm-chat-head b, .cm-hero h3) { font-size: 24px; }
+html body.col-mob.cm-theme-tech :is(.cm-crumb b, .cm-sub-head b, .cm-pal-head b) { font-size: 21px; }
+html body.col-mob.cm-theme-tech #cm-page .cm-cta { font-size: 20px; text-transform: uppercase; box-shadow: inset 3px 0 0 var(--cm-g1), inset -3px 0 0 var(--cm-g2); }
+html body.col-mob.cm-theme-tech #cm-page .cm-tabs button { font-size: 17px; }
+html body.col-mob.cm-theme-tech :is(#cm-top h2, .cm-sheet-head b, .cm-chat-head b, .cm-hero h3) { text-shadow: -2px 0 var(--cm-g1), 2px 0 var(--cm-g2) !important; }
+html body.col-mob.cm-theme-tech .cm-ava { box-shadow: -2px 0 0 var(--cm-g1), 2px 0 0 var(--cm-g2); }
+html body.col-mob.cm-theme-tech #cm-page :is(.cm-card, .cm-tile), html body.col-mob.cm-theme-tech .cm-menu-tile { box-shadow: inset 2px 0 0 var(--cm-g1), inset -2px 0 0 var(--cm-g2); }
+html body.col-mob.cm-theme-tech .cm-menu-tile { font-size: 18px; }
+html body.col-mob .cm-look-tech i, html body.col-mob .cm-look-tech em { font-family: 'Tiny5', monospace !important; }
+/* на нижней панели только значки */
+html body.col-mob #cm-nav button svg { width: 27px; height: 27px; }
+
+/* ── настройка миниатюры ── */
+html body.col-mob #cm-page .cm-hero .cm-thumb-open { width: 100%; margin-top: 8px; }
+html body.col-mob .cm-thumb { margin-top: 10px; display: grid; gap: 10px; text-align: left; }
+html body.col-mob .cm-thumb-prev .cm-ava { width: 128px; height: 128px; margin: 0 auto; font-size: 44px; }
+html body.col-mob .cm-thumb-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; color: var(--cm-dim); font-size: 14px; }
+/* тонкая дорожка в цветах палитры вместо стиля Таверны; сам ползунок высокий, чтобы попадать пальцем */
+html body.col-mob .cm-thumb-row input[type="range"] { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; background: linear-gradient(var(--cm-line), var(--cm-line)) center / 100% 4px no-repeat; border-radius: 0; box-shadow: none; }
+html body.col-mob .cm-thumb-row input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; background: var(--cm-accent); border: 2px solid var(--cm-panel); }
+html body.col-mob .cm-thumb-row input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; background: var(--cm-accent); border: 2px solid var(--cm-panel); border-radius: 50%; }
+html body.col-mob.cm-theme-tech .cm-thumb-row input[type="range"]::-webkit-slider-thumb { border-radius: 0; }
+html body.col-mob.cm-theme-tech .cm-thumb-row input[type="range"]::-moz-range-thumb { border-radius: 0; }
+/* увеличенная картинка не должна вылезать из кружка сообщения */
+html body.col-mob #chat .mesAvatarWrapper .avatar { overflow: hidden; border-radius: 50%; }
+html body.col-mob.cm-theme-tech #chat .mesAvatarWrapper .avatar { overflow: hidden; }
+/* «Чаты» рядом с карточкой: квадрат, высота у пары общая */
+html body.col-mob #cm-page .cm-recent .cm-card { height: 76px; }
+html body.col-mob #cm-page .cm-recent .cm-all { width: 76px; height: 76px; }
+
+/* ── обложки лорбуков: форма книги ── */
+html body.col-mob .cm-ava.cm-cover, html body.col-mob .cm-tile .cm-ava.cm-cover { width: 72px; height: 96px; border-radius: 6px; font-size: 30px; }
+html body.col-mob .mt-cover-box .cm-ava.cm-cover { width: 132px; height: 176px; margin: 0 auto 10px; }
+html body.col-mob.cm-theme-tech .cm-ava.cm-cover { border-radius: 0; }
+
+/* ── крупные аватарки в чате: портрет в шапке сообщения, текст под ним во всю ширину ── */
+html body.col-mob.cm-big-ava #chat .mesAvatarWrapper { width: 90px; }
+html body.col-mob.cm-big-ava #chat .mesAvatarWrapper .avatar, html body.col-mob.cm-big-ava #chat .mesAvatarWrapper .avatar img { width: 90px; height: 120px; border-radius: 8px; object-fit: cover; }
+html body.col-mob.cm-big-ava #chat .ch_name { min-height: 120px; padding-left: 100px; }
+
+/* ── удаление чата: корзина в углу карточки, напротив даты ── */
+html body.col-mob .cm-chat-row { position: relative; margin-bottom: 8px; }
+html body.col-mob #cm-page .cm-chat-row .cm-card { margin: 0; }
+html body.col-mob #cm-page .cm-chat-row .cm-card b { padding-right: 44px; }
+html body.col-mob #cm-page .cm-chat-drop { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--cm-dim); font-size: 16px; }
+html body.col-mob #cm-page .cm-chat-drop:active { color: #d9534f; }
+html body.col-mob.cm-deleting::after { content: 'Удаляю чат'; position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--cm-bg) 80%, transparent); color: var(--cm-text); font: 400 20px var(--cm-head); }
+
+/* ── строка ввода не вылезает за экран, сколько бы значков ни добавили другие расширения:
+      боковые наборы переносятся в несколько рядов, конверт остаётся крайним снизу ── */
+html body.col-mob #sheld, html body.col-mob #form_sheld, html body.col-mob #send_form, html body.col-mob #nonQRFormItems { min-width: 0; box-sizing: border-box; }
+html body.col-mob #form_sheld, html body.col-mob #send_form, html body.col-mob #nonQRFormItems { max-width: 100%; }
+html body.col-mob #leftSendForm, html body.col-mob #rightSendForm { flex: 0 1 auto; flex-wrap: wrap !important; align-content: flex-end; }
+html body.col-mob #leftSendForm { min-width: 44px; max-width: min(92px, 28vw); }
+html body.col-mob #rightSendForm { min-width: 50px; max-width: min(100px, 30vw); justify-content: flex-end; }
+html body.col-mob #send_textarea { flex: 1 1 0 !important; min-width: 96px; width: auto; }
+
+html body.col-mob .cm-link-name { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; padding: 6px 10px; border: 1px solid var(--cm-line); border-radius: 6px; overflow-wrap: anywhere; }
+html body.col-mob.cm-theme-tech .cm-link-name { border-radius: 0; }
+
+/* шторку тянут вниз: прокрутка не передаётся странице под ней, за полоску легко ухватиться */
+html body.col-mob .cm-panel { overscroll-behavior: contain; }
+html body.col-mob .cm-grip { position: relative; touch-action: none; }
+html body.col-mob .cm-grip::before { content: ""; position: absolute; inset: -10px -60px -8px; }
+
+/* избранное: звёздочка в углу карточки персонажа и кнопка рядом с импортом */
+html body.col-mob .cm-cell { position: relative; display: grid; min-width: 0; }
+html body.col-mob #cm-page .cm-star { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; color: var(--cm-dim); }
+html body.col-mob #cm-page .cm-star[aria-pressed="true"] { color: var(--cm-accent); }
+html body.col-mob #cm-page button.cm-tool[data-favonly] { gap: 8px; }
+html body.col-mob #cm-page button.cm-tool:is([data-favonly], [data-activeonly])[aria-pressed="true"] { color: var(--cm-accent); border-color: var(--cm-accent); }
+/* лорбуки: три кнопки в одну строку, папка с плюсом узкая */
+html body.col-mob .cm-tools.cm-lorebar { grid-template-columns: 1fr 1fr auto; }
+html body.col-mob #cm-page .cm-lorebar [data-act="folder-new"] { min-width: 72px; gap: 6px; }
+html body.col-mob #cm-page .cm-star svg { width: 24px; height: 24px; }
+html body.col-mob #cm-page :is(.cm-star, [data-favonly])[aria-pressed="true"] svg { fill: currentColor; }
+
+/* ── экспорт чата: значок рядом с корзиной ── */
+html body.col-mob #cm-page .cm-chat-row .cm-card b { padding-right: 88px; }
+html body.col-mob #cm-page .cm-chat-save { position: absolute; top: 6px; right: 50px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--cm-dim); font-size: 16px; }
+html body.col-mob #cm-page .cm-chat-save:active { color: var(--cm-accent); }
+
+/* ── огромные аватарки: картинка целиком, у всех одной ширины (от экрана, а не от сообщения), по центру; имя и текст под ней ── */
+html body.col-mob.cm-huge-ava #chat .mesAvatarWrapper { position: static; width: 100%; margin: 0 0 8px; align-items: center; }
+html body.col-mob.cm-huge-ava #chat .mesAvatarWrapper .avatar { display: block; width: min(46dvw, 100%); height: auto; margin: 0 auto; border-radius: 8px; }
+html body.col-mob.cm-huge-ava #chat .mesAvatarWrapper .avatar img { display: block; width: 100%; height: auto; max-height: 75dvh; border-radius: 8px;
+  object-fit: contain !important; transform: none !important; }   /* настройка миниатюры здесь не действует: нужна вся картинка */
+html body.col-mob.cm-huge-ava #chat .ch_name { padding-left: 0; }
+html body.col-mob.cm-theme-tech.cm-huge-ava #chat .mesAvatarWrapper :is(.avatar, .avatar img) { border-radius: 0 !important; }

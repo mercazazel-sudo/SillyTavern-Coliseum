@@ -1,7 +1,8 @@
 /** Колизей: точка входа. Каждый модуль стартует отдельно, и ошибка одного не мешает остальным. */
 import { TAG, report } from './src/core/guard.js';
 import { isPhone } from './src/core/phone.js';
-import { startMobile } from './src/mobile/shell.js';
+import { startShell } from './src/mobile/pt/shell.js';
+import { createApi as createArchive } from './src/ui/archive.js';
 import { getSettings, saver } from './src/core/settings.js';
 import { createStore, createServerIo } from './src/core/store.js';
 import { startTheme } from './src/ui/theme.js';
@@ -63,8 +64,14 @@ const MODULES = [
 ];
 
 /** Набор телефона по порядку: цвета, картинки и фон, затем оболочка, затем пункты родного меню чата. */
-const PHONE = ['тема', 'чёткие картинки', 'фон', 'телефон', 'меню чата', 'перегенерация с правкой', 'закрепление маски за чатом', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения'];
-const PHONE_ONLY = { 'телефон': { name: 'телефон', start: deps => startMobile(document, deps) } };
+// чёткие картинки и единое меню чата здесь свои, из перенесённых модулей Pocket Tavern
+const PHONE = ['тема', 'фон', 'фильтр цветовой слепоты', 'режим для слабовидящих', 'телефон', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения'];
+const PHONE_ONLY = { 'телефон': { name: 'телефон', start: deps => {
+  // архив нужен Галерее и пунктам меню чата
+  deps.shared.archive = createArchive(deps.settings, deps.save, deps.shared.bus);
+  const undo = startShell(document, deps);
+  return () => { undo(); delete deps.shared.archive; };
+} } };
 
 let controller = null;
 

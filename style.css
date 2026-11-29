@@ -9,6 +9,7 @@
 /* локальные шрифты: Cormorant Garamond, Forum, Playfair Display (файлы лежат в assets/fonts) */
 @import url('./fonts.css');
 @import url('./themes/camelot.css');
+@import url('./mobile-pt.css');
 @import url('./mobile.css');
 
 /* ───────── мост в переменные Таверны ───────── */
