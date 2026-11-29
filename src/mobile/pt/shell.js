@@ -160,6 +160,20 @@ export function startShell(doc, { settings, save, shared }) {
     <button type="button" class="cm-li-open" ${openAttrs(chat)}>${ava('avatar', chat.avatar, chat.name)}<span class="cm-li-text"><b>${esc(chat.name)}</b><span class="cm-li-mes">${esc(plain(chat.mes))}</span><small>${esc(ago(chat.last))} · ${esc(chat.items)} сообщ.</small></span></button>
     ${more(chat, i)}</article>`;
 
+  /** Длинное имя персоны: уменьшаем кегль, пока слова не встанут целиком и строк не больше трёх. */
+  const fitName = () => {
+    const name = page.querySelector('.cm-me-text h3');
+    if (!name) return;
+    try {
+      name.style.fontSize = '';
+      name.style.overflowWrap = 'normal';   // слово не рвём, пока можно уменьшить
+      let size = parseFloat(getComputedStyle(name).fontSize);
+      const tooBig = () => name.scrollWidth > name.clientWidth || name.offsetHeight > size * 1.15 * 3 + 2;
+      while (size > 14 && tooBig()) name.style.fontSize = `${size -= 1}px`;
+      if (name.scrollWidth > name.clientWidth) name.style.overflowWrap = 'anywhere';   // слово длиннее всей колонки
+    } catch (error) { st.report('подгонка имени', error); }
+  };
+
   const homeHtml = () => {
     const list = st.personas();
     const me = list.find(p => p.id === state.activeId) ?? list.find(p => p.active);
@@ -745,6 +759,13 @@ export function startShell(doc, { settings, save, shared }) {
   const onLook = () => { renderTop(); renderNav(); if (state.view === 'home') page.innerHTML = homeHtml(); };
   shared.bus.addEventListener('appearance', onLook);
   off.push(() => { shared.bus.removeEventListener('appearance', onLook); delete shared.atrium; });
+
+  // Атриум перерисовывается из разных мест: следим за самой страницей, а не за каждым вызовом
+  const nameWatcher = new MutationObserver(fitName);
+  nameWatcher.observe(page, { childList: true });
+  listen(window, 'resize', fitName);
+  document.fonts?.ready.then(fitName);
+  off.push(() => nameWatcher.disconnect());
 
   render();
   if (state.view === 'home') loadHome();

@@ -262,7 +262,7 @@ html body.col-mob .cm-me-box { display: flex; flex-wrap: wrap; align-items: cent
 html body.col-mob .cm-me-box .cm-arch { --arch-w: 88px; margin: 0; }
 html body.col-mob .cm-me-text { flex: 1; min-width: 0; text-align: left; }
 html body.col-mob .cm-me-text small { display: block; color: var(--col-faint); font: 12px var(--col-f-head); letter-spacing: .08em; text-transform: uppercase; }
-html body.col-mob .cm-me-text h3 { margin: 0; font: 400 24px var(--col-f-head); color: var(--col-ink); overflow-wrap: anywhere; }
+html body.col-mob .cm-me-text h3 { margin: 2px 0 0; font: 400 24px var(--col-f-head); line-height: 1.15; color: var(--col-ink); text-wrap: balance; }
 html body.col-mob .cm-minis { flex: 0 0 100%; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; border-top: 1px solid var(--col-line); scrollbar-width: none; }
 html body.col-mob #cm-page .cm-minis button { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 html body.col-mob .cm-minis .cm-ava { width: 46px; height: 46px; }
