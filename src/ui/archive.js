@@ -105,7 +105,7 @@ export function startArchive(doc, { settings, save, shared }) {
         ? `<div class="col-dots" role="tablist" aria-label="Архивные чаты персонажа">${g.chats.map((c, j) => `<button type="button" class="col-dot${j === g.cur ? ' on' : ''}" data-dot="${i}:${j}" role="tab" aria-selected="${j === g.cur}" title="${esc(`${ago(c.last)} · ${c.items} сообщ.`)}"></button>`).join('')}</div>`
         : '<div class="col-dots col-dots-empty"></div>';
       return `<article class="col-hcard" data-ch="${i}"><div class="col-pframe"><div class="col-pimg">${src ? `<img src="${esc(src)}" alt="">` : `<span>${esc((g.name || '?').slice(0, 2))}</span>`}</div></div>
-        <h4>${esc(g.name)}</h4>
+        <h4 title="${esc(g.name)}">${esc(g.name)}</h4>
         <div class="col-by">${esc(ago(chat.last))} · ${esc(chat.items)} сообщ.</div>
         <p class="col-pq">${esc(chat.mes)}</p>${dots}
         <div class="col-arch-btns"><button type="button" class="menu_button col-go" data-open-chat="${i}">Открыть чат</button><button type="button" class="menu_button col-restore" data-restore="${i}" title="Вернуть этот чат в Галерею на главной">Вернуть</button><button type="button" class="menu_button col-del" data-del="${i}" title="Удалить файл этого чата целиком">Удалить чат</button></div></article>`;

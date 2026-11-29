@@ -71,7 +71,7 @@ export function startAtrium(doc, { shared }) {
           ? `<div class="col-dots" role="tablist" aria-label="Чаты персонажа">${ch.chats.map((c, j) => `<button type="button" class="col-dot${j === ch.cur ? ' on' : ''}" data-dot="${i}:${j}" role="tab" aria-selected="${j === ch.cur}" title="${escapeHtml(`${ago(c.last_mes)} · ${c.chat_items} сообщ.`)}"></button>`).join('')}</div>`
           : '<div class="col-dots col-dots-empty"></div>';
         return `<article class="col-hcard" data-ch="${i}"><div class="col-pframe"><div class="col-pimg">${chatThumb(chat)}</div></div>
-          <h4>${escapeHtml(ch.name)}</h4>
+          <h4 title="${escapeHtml(ch.name)}">${escapeHtml(ch.name)}</h4>
           <div class="col-by">${escapeHtml(ago(chat.last_mes))} · ${escapeHtml(chat.chat_items)} сообщ.</div>
           <p class="col-pq">${escapeHtml(preview(chat.mes, 90))}</p>${dots}
           <button type="button" class="menu_button col-go" data-go="${i}">Открыть чат</button>
