@@ -16,7 +16,7 @@ const keyOf = (avatar, file) => `${avatar}|${String(file).replace(/\.jsonl$/, ''
 const live = stContext;
 
 /** Данные архива и их изменение. Возвращает объект, который кладётся в shared.archive. */
-function createApi(settings, save, bus) {
+export function createApi(settings, save, bus) {
   settings.chatArchive ??= {};
   const emit = () => bus?.dispatchEvent(new Event('archive'));
   return {

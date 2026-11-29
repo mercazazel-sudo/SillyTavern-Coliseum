@@ -1,6 +1,7 @@
 /** Колизей: точка входа. Каждый модуль стартует отдельно, и ошибка одного не мешает остальным. */
 import { TAG, report } from './src/core/guard.js';
 import { isPhone } from './src/core/phone.js';
+import { startMobile } from './src/mobile/shell.js';
 import { getSettings, saver } from './src/core/settings.js';
 import { createStore, createServerIo } from './src/core/store.js';
 import { startTheme } from './src/ui/theme.js';
@@ -61,6 +62,10 @@ const MODULES = [
   { name: 'редактор промптов сбоку', start: deps => startPromptDock(document, deps) },
 ];
 
+/** Набор телефона по порядку: цвета, картинки и фон, затем оболочка, затем пункты родного меню чата. */
+const PHONE = ['тема', 'чёткие картинки', 'фон', 'телефон', 'меню чата', 'перегенерация с правкой', 'закрепление маски за чатом', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения'];
+const PHONE_ONLY = { 'телефон': { name: 'телефон', start: deps => startMobile(document, deps) } };
+
 let controller = null;
 
 /**
@@ -68,15 +73,18 @@ let controller = null;
  * если он есть, Колизей уступает и просит выключить одну из них.
  */
 const FORCE = new URLSearchParams(globalThis.location?.search ?? '').has('col_force'); // отладка: ?col_force=1 обходит проверку
-const rivalActive = () => !FORCE && document.body.classList.contains('pud-on');
+// на телефоне свой каркас есть и у Pocket Tavern (класс mt-on): два на одном экране не уживаются
+const pocketActive = () => isPhone() && document.body.classList.contains('mt-on');
+const rivalActive = () => !FORCE && (document.body.classList.contains('pud-on') || pocketActive());
 const RIVAL_NOTE = 'Включена Пудреница: две темы вместе не работают. Выключите одну из них в Extensions → Manage extensions.';
 
 function yieldToRival() {
   if (!controller || !rivalActive()) return;
   controller.stop();
   controller.yielded = true;
-  console.warn(`${TAG} ${RIVAL_NOTE}`);
-  globalThis.toastr?.warning?.(RIVAL_NOTE, 'Колизей');
+  const note = pocketActive() ? 'Включён Pocket Tavern: на телефоне он и Колизей вместе не работают. Выключите один из них в Extensions → Manage extensions.' : RIVAL_NOTE;
+  console.warn(`${TAG} ${note}`);
+  globalThis.toastr?.warning?.(note, 'Колизей');
 }
 
 /** Вызывается Таверной при активации расширения (manifest.json → hooks.activate). */
@@ -91,9 +99,9 @@ export async function init() {
   const running = [];
   const failed = [];
   let stopped = false;
-  // на телефоне настольная раскладка ломает Таверну: запускаем только цвета и шрифты
+  // на телефоне настольная раскладка ломает Таверну: вместо неё свой телефонный набор модулей
   const phone = isPhone();
-  const modules = phone ? MODULES.filter(module => module.name === 'тема') : MODULES;
+  const modules = phone ? PHONE.map(name => MODULES.find(module => module.name === name) ?? PHONE_ONLY[name]) : MODULES;
   const timing = [];   // сколько миллисекунд занял запуск каждого модуля (для диагностики)
   const shared = {};
   const stopAll = () => controller?.stop();
