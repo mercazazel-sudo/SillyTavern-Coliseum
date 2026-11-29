@@ -269,13 +269,13 @@ export function startShell(doc, { settings, save, shared }) {
     else if (state.sheet === 'char') {
       const ch = st.ctx().characters.find(c => c.avatar === state.charId);
       rows = ch ? `<div class="cm-sheet-head">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div>`
-        + row('data-charact="chat"', 'Открыть чат') + row(`data-chats="${esc(ch.avatar)}"`, 'Все чаты') + row('data-charact="new"', 'Новый чат') + row('data-act="archive"', 'Архив') + row(`data-card="${esc(ch.avatar)}"`, 'Редактировать карточку') + row(`data-links="${esc(ch.avatar)}"`, 'Лорбуки') : '';
+        + row('data-charact="chat"', 'Открыть чат') + row(`data-chats="${esc(ch.avatar)}"`, 'Все чаты') + row('data-charact="new"', 'Новый чат') + row(`data-card="${esc(ch.avatar)}"`, 'Редактировать карточку') + row(`data-links="${esc(ch.avatar)}"`, 'Лорбуки') : '';
     }
     else if (state.sheet === 'gallery') {
       const chat = state.recent?.[state.card];
       rows = chat ? `<div class="cm-sheet-head">${ava('avatar', chat.avatar, chat.name)}<b>${esc(chat.name)}</b></div>`
         + row(`data-chats="${esc(chat.avatar)}"`, 'Все чаты') + row('data-act="g-new"', 'Новый чат') + row('data-act="g-arch"', 'Убрать в архив')
-        + row('data-act="archive"', 'Архив') + row('data-act="g-drop"', 'Удалить чат') : '';
+        + row('data-act="g-drop"', 'Удалить чат') : '';
     }
     else if (state.sheet === 'folder') {
       rows = `<div class="cm-label">В папку «${esc(state.folder)}»</div>` + (state.books ?? []).map(book => {
