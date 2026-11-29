@@ -53,6 +53,7 @@ export function lookPage(env, { redraw }) {
         `<button type="button" class="cm-themecard" data-sub="appearance" data-key="${esc(p.id)}" aria-pressed="${p.id === current}"><b>${esc(p.title)}</b><small>${about[p.id] ?? ''}</small></button>`).join('')}</div>`)
       + box('', row('list-palette', 'Палитра', paletteName()) + row('list-ava', 'Вид аватарок в чате', avaName().toLowerCase())
         + row('chatmenu', 'Кнопки меню чата') + toggle('data-sub="sharp"', env.sharpApi.isOn(), 'Убрать блюр с изображений'))
+      + box('Вид Галереи', modes('gallery', [['cards', 'Карточки'], ['list', 'Список']], localStorage.getItem('cm_gallery') === 'list' ? 'list' : 'cards'))
       + box('Положение меню', modes('navpos', [['top', 'Вверху'], ['bottom', 'Внизу']], nav) + help('Боком меню всегда слева.'))
       + `<section class="cm-card2"><button type="button" class="cm-fold" data-sub="vision" aria-expanded="${vision}">Особенности зрения <span>${vision ? '▴' : '▾'}</span></button>${vision ? visionHtml() : ''}</section>`;
   };
@@ -75,6 +76,7 @@ export function lookPage(env, { redraw }) {
       else if (sub === 'palette') shared.theme.set(key);
       else if (sub === 'avasize') { localStorage.setItem(BIG_AVA_KEY, key); env.paintClasses(); env.sharpApi.refresh(); }
       else if (sub === 'navpos') { localStorage.setItem(NAV_KEY, key); env.paintClasses(); }
+      else if (sub === 'gallery') localStorage.setItem('cm_gallery', key);
       else if (sub === 'sharp') env.sharpApi.toggle();
       else if (sub === 'chatmenu') { env.chatMenuSetup(); return; }
       else if (sub === 'vision') vision = !vision;

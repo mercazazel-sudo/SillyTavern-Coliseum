@@ -46,7 +46,7 @@ export async function recentChats(isArchived) {
     if (seen.has(chat.avatar) || isArchived(chat.avatar, chat.file_name)) return false;
     seen.add(chat.avatar);
     return true;
-  }).slice(0, MAX_CARDS).map(chat => ({ avatar: chat.avatar, file: chat.file_name, name: names.get(chat.avatar), last: chat.last_mes, items: chat.chat_items }));
+  }).slice(0, MAX_CARDS).map(chat => ({ avatar: chat.avatar, file: chat.file_name, name: names.get(chat.avatar), last: chat.last_mes, items: chat.chat_items, mes: chat.mes ?? '' }));
 }
 
 const ensureIdle = () => {

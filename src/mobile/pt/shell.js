@@ -148,21 +148,31 @@ export function startShell(doc, { settings, save, shared }) {
 
   // ── Атриум ──
   const arch = (type, id, name) => `<span class="cm-arch">${ava(type, id, name)}</span>`;
+  const galleryView = () => (localStorage.getItem('cm_gallery') === 'list' ? 'list' : 'cards');
+  const openAttrs = chat => `data-act="open-chat" data-avatar="${esc(chat.avatar)}" data-file="${esc(chat.file)}"`;
+  const more = (chat, i) => `<button type="button" class="cm-more" data-more="${i}" aria-label="Действия: ${esc(chat.name)}">⋯</button>`;
+  // по три в ряд подписи не помещаются целиком: «10 дн. · 7 сбщ»
+  const brief = chat => `${ago(chat.last).replace(/ (дней|дня|день) назад$/, ' дн.').replace(' мес. назад', ' мес.')} · ${chat.items} сбщ`;
   const card = (chat, i) => `<article class="cm-gcard">
-    <button type="button" class="cm-gopen" data-act="open-chat" data-avatar="${esc(chat.avatar)}" data-file="${esc(chat.file)}">${arch('avatar', chat.avatar, chat.name)}<b>${esc(chat.name)}</b><small>${esc(ago(chat.last))} · ${esc(chat.items)} сообщ.</small></button>
-    <button type="button" class="cm-go" data-act="open-chat" data-avatar="${esc(chat.avatar)}" data-file="${esc(chat.file)}">Открыть чат</button>
-    <button type="button" class="cm-more" data-more="${i}" aria-label="Действия: ${esc(chat.name)}">⋯</button></article>`;
+    <button type="button" class="cm-gopen" ${openAttrs(chat)}>${arch('avatar', chat.avatar, chat.name)}<b>${esc(chat.name)}</b><small>${esc(brief(chat))}</small></button>
+    <button type="button" class="cm-go" ${openAttrs(chat)}>Открыть чат</button>${more(chat, i)}</article>`;
+  const line = (chat, i) => `<article class="cm-li">
+    <button type="button" class="cm-li-open" ${openAttrs(chat)}>${ava('avatar', chat.avatar, chat.name)}<span class="cm-li-text"><b>${esc(chat.name)}</b><span class="cm-li-mes">${esc(plain(chat.mes))}</span><small>${esc(ago(chat.last))} · ${esc(chat.items)} сообщ.</small></span></button>
+    ${more(chat, i)}</article>`;
 
   const homeHtml = () => {
     const list = st.personas();
     const me = list.find(p => p.id === state.activeId) ?? list.find(p => p.active);
-    const persona = me ? `<section class="cm-me-box">${arch('persona', me.id, me.name)}<div><small>Сейчас на тебе</small><h3>${esc(me.name)}</h3>
-      <div class="cm-chips">${list.map(p => `<button type="button" data-persona="${esc(p.id)}" aria-pressed="${p.id === me.id}">${esc(p.name)}</button>`).join('')}</div></div></section>` : '';
+    const others = me ? list.filter(p => p.id !== me.id) : [];
+    const persona = me ? `<section class="cm-me-box">${arch('persona', me.id, me.name)}<div class="cm-me-text"><small>Сейчас на тебе</small><h3>${esc(me.name)}</h3></div>
+      ${others.length ? `<div class="cm-minis" role="group" aria-label="Сменить персону">${others.map(p => `<button type="button" data-persona="${esc(p.id)}">${ava('persona', p.id, p.name)}<span>${esc(p.name)}</span></button>`).join('')}</div>` : ''}</section>` : '';
     let chats;
     if (state.recent === null) chats = '<p class="cm-empty">Загружаю чаты</p>';
     else if (state.recentError) chats = `<p class="cm-empty">${esc(state.recentError)}</p>`;
     else if (!state.recent.length) chats = '<p class="cm-empty">Чатов пока нет.</p>';
-    else chats = `<div class="cm-gallery-grid">${state.recent.map(card).join('')}</div>`;
+    else chats = galleryView() === 'list'
+      ? `<div class="cm-list">${state.recent.map(line).join('')}</div>`
+      : `<div class="cm-gallery-grid">${state.recent.map(card).join('')}</div>`;
     const archived = shared.archive.count();
     return `${persona}<section class="cm-ghead"><div class="cm-rule">Галерея</div>
       <div class="cm-links"><button type="button" data-act="temp">Временный чат</button><button type="button" data-act="archive">Архив${archived ? ` · ${archived}` : ''}</button><button type="button" data-act="all-chars">Все персонажи →</button></div></section>
