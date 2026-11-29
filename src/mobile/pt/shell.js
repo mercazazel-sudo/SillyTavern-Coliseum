@@ -143,7 +143,7 @@ export function startShell(doc, { settings, save, shared }) {
     const inMenu = (state.sheet && !['char', 'persona', 'folder', 'gallery'].includes(state.sheet)) || (state.view === 'sub' && ['ext', 'look'].includes(state.sub.kind));
     const current = inMenu ? 'menu' : state.view === 'sub' ? (state.sub.kind === 'archive' ? 'home' : ['chats', 'links'].includes(state.sub.kind) ? 'chat' : 'people') : state.view;
     nav.innerHTML = [['home', labels().home], ['chat', 'Чат'], ['people', labels().lore], ['menu', labels().settings]]
-      .map(([key, label]) => `<button type="button" data-nav="${key}" aria-label="${esc(label)}"${key === current ? ' aria-current="page"' : ''}>${svg(key)}<span>${esc(label)}</span></button>`).join('');
+      .map(([key, label]) => `<button type="button" data-nav="${key}" aria-label="${esc(label)}"${key === current ? ' aria-current="page"' : ''}>${svg(key === 'home' && shared.appearance.current().id === 'camelot' ? 'castle' : key)}<span>${esc(label)}</span></button>`).join('');
   };
 
   // ── Атриум ──

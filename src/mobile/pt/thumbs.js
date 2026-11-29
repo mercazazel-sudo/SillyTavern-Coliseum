@@ -7,10 +7,10 @@ import { ctx, report } from './st.js';
 import { ava } from './ui.js';
 
 const LIMITS = { zoom: [100, 320], x: [0, 100], y: [0, 100] };
-const DEFAULT = { zoom: 100, x: 50, y: 50 };
+const DEFAULT = { zoom: 100, x: 50, y: 8 };   // опора ближе к верху: там обычно лицо
 const LABELS = { zoom: 'Масштаб', x: 'Влево — вправо', y: 'Вверх — вниз' };
 const FOLDERS = { avatar: 'characters', persona: 'User Avatars' };
-const PLACES = ':is(.cm-ava:not(.cm-portrait .cm-ava), #chat .mesAvatarWrapper .avatar)';
+const PLACES = ':is(.cm-ava, #chat .mesAvatarWrapper .avatar)';   // и кружки, и все арки: кадр у персонажа один
 
 function store() {
   const settings = ctx().extensionSettings;
@@ -41,7 +41,7 @@ function rule(key, raw) {
     .flatMap(from => [`img${from}[src$="${file}"]`, `img${from}[src*="${file}&"]`]);
   const t = normalize(raw);
   const at = `${t.x}% ${t.y}%`;
-  return `body.col-mob ${PLACES} :is(${images.join(', ')}) { object-fit: cover; object-position: ${at}; transform: scale(${t.zoom / 100}); transform-origin: ${at}; }`;
+  return `body.col-mob ${PLACES} :is(${images.join(', ')}) { object-fit: cover !important; object-position: ${at} !important; transform: scale(${t.zoom / 100}) !important; transform-origin: ${at} !important; }`;
 }
 function paint() {
   if (!style) return;

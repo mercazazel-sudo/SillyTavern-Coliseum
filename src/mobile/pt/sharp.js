@@ -41,11 +41,12 @@ export function startSharp(doc) {
   const isOn = () => localStorage.getItem(KEY) === '1';
   const big = () => ['1', '2'].includes(localStorage.getItem(BIG_AVA_KEY));
 
+  const ARCHES = '.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev';
   const sharpen = img => {
     try {
       const src = img.getAttribute('src');
       const next = original(src);
-      if (!next || (!isOn() && !framed(src) && !(big() && img.closest('#chat')))) return;
+      if (!next || (!isOn() && !framed(src) && !img.closest(ARCHES) && !(big() && img.closest('#chat')))) return;
       img.setAttribute(ATTR, src);
       img.setAttribute('src', next);
     } catch (error) { report('чёткие аватарки', error); }
@@ -80,7 +81,7 @@ export function startSharp(doc) {
   };
 
   // заново: вернуть копии и перевести на оригиналы только то, что сейчас нужно
-  const refresh = () => { disable(); if (isOn() || big() || thumbs.any()) enable(); };
+  const refresh = () => { disable(); enable(); };
   refresh();
 
   renewer = (type, file) => {

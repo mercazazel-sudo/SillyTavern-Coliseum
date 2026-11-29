@@ -47,21 +47,9 @@ html body.col-mob #cm-page .cm-cta, html body.col-mob .cm-file { background: var
 html body.col-mob #cm-page .cm-card2 h4 { color: var(--col-gold); }
 
 /* ── арки: крупные портреты ── */
-html body.col-mob .cm-arch { display: block; width: 100px; flex: none; margin: 0 auto; }
-html body.col-mob :is(.cm-arch, .cm-tile, .cm-portrait, .cm-arc) > .cm-ava,
-html body.col-mob .cm-portrait .cm-ava {
-  display: grid; width: 100px; height: 133px; margin: 0 auto; padding: 3px; box-sizing: border-box;
-  border: 1px solid var(--col-gold); border-radius: 999px 999px 4px 4px; background: var(--col-tint);
-}
-html body.col-mob :is(.cm-arch, .cm-tile, .cm-portrait, .cm-arc) > .cm-ava img,
-html body.col-mob .cm-portrait .cm-ava img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: inherit; object-fit: cover; }
-html body.col-mob .cm-tile > .cm-ava { margin-bottom: 8px; }
-html body.col-mob .cm-tile[data-book] > .cm-ava { width: 76px; height: 76px; border-radius: 50%; }
 
 /* ── Атриум ── */
 html body.col-mob .cm-me-box { display: flex; align-items: center; gap: 12px; padding: 12px; }
-html body.col-mob .cm-me-box .cm-arch, html body.col-mob .cm-me-box .cm-arch > .cm-ava { width: 68px; margin: 0; }
-html body.col-mob .cm-me-box .cm-arch > .cm-ava { height: 91px; }
 html body.col-mob .cm-me-box > div { flex: 1; min-width: 0; text-align: left; }
 html body.col-mob .cm-me-box h3 { margin: 0; font: 400 21px var(--col-f-head); color: var(--col-ink); }
 html body.col-mob :is(.cm-me-box small, .cm-gcard small, .cm-arc small) { display: block; color: var(--col-faint); font: 12px var(--col-f-head); letter-spacing: .08em; text-transform: uppercase; }
@@ -106,8 +94,6 @@ html body.col-mob #chat .mes[is_user="true"]::after { left: auto; right: -2px; b
 html body.col-mob #chat .mes_text q { color: var(--col-speech); }
 html body.col-mob #chat .mes_text em { color: var(--col-faint); }
 /* крупные и огромные аватарки в арках, маленькие круглые */
-html body.col-mob:is(.cm-big-ava, .cm-huge-ava) #chat .mesAvatarWrapper .avatar,
-html body.col-mob:is(.cm-big-ava, .cm-huge-ava) #chat .mesAvatarWrapper .avatar img { border-radius: 999px 999px 4px 4px !important; }
 html body.col-mob #options_button { font-size: 0; }
 html body.col-mob #options_button::before { content: none; }
 html body.col-mob .cm-scrollbox { display: grid; place-items: center; pointer-events: none; }
@@ -137,34 +123,22 @@ html body.col-mob #options .cm-hand button.cm-wide-btn { width: 100%; min-height
   html body.col-mob #cm-nav button span { display: none; }
   html body.col-mob #cm-page { padding: 8px 12px; }
   html body.col-mob .cm-me-box { padding: 6px 12px; }
-  html body.col-mob .cm-me-box .cm-arch, html body.col-mob .cm-me-box .cm-arch > .cm-ava { width: 42px; }
-  html body.col-mob .cm-me-box .cm-arch > .cm-ava { height: 56px; }
   html body.col-mob #cm-page .cm-chips button { padding: 2px 10px; }
   html body.col-mob .cm-rule { margin: 6px 0 4px; }
   html body.col-mob .cm-links { margin-bottom: 4px; }
   html body.col-mob .cm-gallery-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 150px; overflow-x: auto; }
   html body.col-mob .cm-gcard { padding: 6px; gap: 3px; }
-  html body.col-mob .cm-gcard .cm-arch, html body.col-mob .cm-gcard .cm-arch > .cm-ava { width: 54px; }
-  html body.col-mob .cm-gcard .cm-arch > .cm-ava { height: 72px; }
   html body.col-mob .cm-gcard small { max-width: 100%; font-size: 11px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html body.col-mob #cm-page .cm-go { min-height: 30px; }
   html body.col-mob .cm-scrollbox .col-scroll { width: 30px; height: 30px; }
 }
 
 /* ── Камелот: стрельчатые арки (те же, что на компьютере) и одна полоса зубцов у шапки и панели ── */
-html body.col-mob[data-col-appearance="camelot"] :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc) > .cm-ava,
-html body.col-mob[data-col-appearance="camelot"] .cm-portrait .cm-ava { border: 0; border-radius: 0; padding: 0; background: var(--col-tint); clip-path: var(--col-arch); }
-html body.col-mob[data-col-appearance="camelot"] :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc) > .cm-ava img,
-html body.col-mob[data-col-appearance="camelot"] .cm-portrait .cm-ava img { inset: 0; width: 100%; height: 100%; border-radius: 0; }
 /* золотое кольцо ровной толщины поверх картинки */
-html body.col-mob[data-col-appearance="camelot"] :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc) > .cm-ava::after,
-html body.col-mob[data-col-appearance="camelot"] .cm-portrait .cm-ava::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--col-gold);
-  -webkit-mask: var(--col-arch-ring) center / 100% 100% no-repeat; mask: var(--col-arch-ring) center / 100% 100% no-repeat; }
-html body.col-mob[data-col-appearance="camelot"]:is(.cm-big-ava, .cm-huge-ava) #chat .mesAvatarWrapper .avatar img { border-radius: 0 !important; clip-path: var(--col-arch); }
 html body.col-mob[data-col-appearance="camelot"] #cm-top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; pointer-events: none;
-  background: repeating-linear-gradient(90deg, var(--col-st-lo) 0 14px, transparent 14px 24px); }
+  background: repeating-linear-gradient(90deg, var(--col-gold) 0 14px, transparent 14px 24px);   /* зубцы в цвет границы */ }
 html body.col-mob[data-col-appearance="camelot"]:not(.cm-nav-top) #cm-nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; pointer-events: none;
-  background: repeating-linear-gradient(90deg, var(--col-st-lo) 0 14px, transparent 14px 24px); }
+  background: repeating-linear-gradient(90deg, var(--col-gold) 0 14px, transparent 14px 24px);   /* зубцы в цвет границы */ }
 
 /* «Все чаты»: действия с конкретным чатом рядом кнопок под ним */
 html body.col-mob #cm-page .cm-chat-row { margin-bottom: 12px; }
@@ -241,10 +215,6 @@ html body.col-mob #cm-page .cm-card2 .cm-field input[type="range"] { width: 100%
 html body.col-mob #cm-page .cm-card2 h4 ~ h4 { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--col-line); }
 
 /* Колизей: картинка вплотную к арке, без тёмного зазора */
-html body.col-mob:not([data-col-appearance="camelot"]) :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc) > .cm-ava,
-html body.col-mob:not([data-col-appearance="camelot"]) .cm-portrait .cm-ava { padding: 0; border-width: 2px; overflow: hidden; border-radius: 999px 999px 0 0; }
-html body.col-mob:not([data-col-appearance="camelot"]) :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc) > .cm-ava img,
-html body.col-mob:not([data-col-appearance="camelot"]) .cm-portrait .cm-ava img { inset: 0; width: 100%; height: 100%; border-radius: 0; }   /* обрезает сама рамка (overflow), одна дуга на двоих */
 
 /* шапка Галереи: одна рамка той же ширины, что и рамка персоны, внутри название и ссылки */
 html body.col-mob .cm-ghead { margin: 10px 0; padding: 8px 12px 6px; background: var(--col-card); border: 1px solid var(--col-gold); box-shadow: inset 0 0 0 3px var(--col-card), inset 0 0 0 4px color-mix(in srgb, var(--col-gold) 45%, transparent); }
@@ -258,3 +228,49 @@ html body.col-mob #cm-page .cm-ghead .cm-links button { background: none; paddin
   html body.col-mob .cm-ghead .cm-rule::before, html body.col-mob .cm-ghead .cm-rule::after { content: none; }
   html body.col-mob .cm-ghead .cm-links { flex: 1; justify-content: flex-end; gap: 18px; }
 }
+
+/* ═════════ Арка: одна на всё приложение ═════════
+ * Атриум, персона, Библиотека, карточки персонажа и персоны, архив, крупные и огромные аватарки в чате.
+ * Место задаёт только ширину (--arch-w). Пропорция 3:4, обрезка, кадр и кромка здесь и больше нигде.
+ */
+html body.col-mob :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev) > .cm-ava,
+html body.col-mob:is(.cm-big-ava, .cm-huge-ava) #chat .mes .mesAvatarWrapper .avatar {
+  position: relative; display: block; flex: none; overflow: hidden; box-sizing: border-box; padding: 0; margin: 0 auto; border: 0;
+  width: var(--arch-w, 100px) !important; height: auto !important; aspect-ratio: 3 / 4; max-height: none; font-size: calc(var(--arch-w, 100px) * .3);
+  /* полукруг сверху на любой ширине: радиус по горизонтали — половина ширины, по вертикали — та же длина (37.5% высоты) */
+  border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0 !important; background: var(--col-tint); text-align: center; line-height: 2.8;
+}
+html body.col-mob :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev) > .cm-ava img,
+html body.col-mob:is(.cm-big-ava, .cm-huge-ava) #chat .mes .mesAvatarWrapper .avatar img {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; max-height: none !important; margin: 0; padding: 0; border: 0;
+  border-radius: 0 !important; object-fit: cover !important; object-position: 50% 8%;   /* лицо важнее; свой кадр задаёт «Настройка миниатюры» */
+}
+/* кромка лежит поверх картинки: между фото и рамкой нечему разойтись */
+html body.col-mob :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev) > .cm-ava::after,
+html body.col-mob:is(.cm-big-ava, .cm-huge-ava) #chat .mes .mesAvatarWrapper .avatar::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-sizing: border-box; border: 2px solid var(--col-gold); border-radius: inherit;
+}
+/* Камелот: та же арка, другой контур (настольные --col-arch и --col-arch-ring) */
+html body.col-mob[data-col-appearance="camelot"] :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev) > .cm-ava,
+html body.col-mob[data-col-appearance="camelot"]:is(.cm-big-ava, .cm-huge-ava) #chat .mes .mesAvatarWrapper .avatar { border-radius: 0 !important; clip-path: var(--col-arch); }
+html body.col-mob[data-col-appearance="camelot"] :is(.cm-arch, .cm-tile:not([data-book]), .cm-portrait, .cm-arc, .cm-thumb-prev) > .cm-ava::after,
+html body.col-mob[data-col-appearance="camelot"]:is(.cm-big-ava, .cm-huge-ava) #chat .mes .mesAvatarWrapper .avatar::after { border: 0; background: var(--col-gold);
+  -webkit-mask: var(--col-arch-ring) center / 100% 100% no-repeat; mask: var(--col-arch-ring) center / 100% 100% no-repeat; }
+
+/* ширины по местам */
+html body.col-mob .cm-arch { display: block; flex: none; margin: 0 auto; }
+html body.col-mob .cm-me-box .cm-arch { --arch-w: 68px; margin: 0; }
+html body.col-mob .cm-portrait { --arch-w: 128px; }
+html body.col-mob .cm-tile > .cm-ava { margin-bottom: 8px !important; }
+html body.col-mob .cm-tile[data-book] > .cm-ava { width: 76px; height: 76px; border-radius: 50%; }
+html body.col-mob.cm-big-ava #chat .mesAvatarWrapper { --arch-w: 90px; width: 90px; }
+html body.col-mob.cm-huge-ava #chat .mesAvatarWrapper { --arch-w: min(46dvw, 190px); width: 100%; }
+@media (orientation: landscape) and (max-height: 540px) {
+  html body.col-mob .cm-me-box .cm-arch { --arch-w: 42px; }
+  html body.col-mob .cm-gcard .cm-arch { --arch-w: 54px; }
+  html body.col-mob.cm-huge-ava #chat .mesAvatarWrapper { --arch-w: 100px; float: left; width: 100px; margin: 0 12px 4px 0; }
+  html body.col-mob.cm-huge-ava #chat .ch_name { justify-content: flex-start; }
+}
+
+/* предпросмотр настройки кадра — та же арка */
+html body.col-mob .cm-thumb-prev { --arch-w: 110px; }
