@@ -3,6 +3,7 @@ import { report } from '../core/guard.js';
 import { esc } from '../ui/kit.js';
 import * as st from './data.js';
 import { SCROLL_SVG } from './icons.js';
+import { startSwipeDown } from './pt/swipedown.js';
 
 export function startScroll(doc, { settings, save }) {
   const win = doc.defaultView;
@@ -19,7 +20,14 @@ export function startScroll(doc, { settings, save }) {
   tabs.className = 'cm-hand-tabs';
   const hand = doc.createElement('div');
   hand.className = 'cm-hand';
-  options.prepend(tabs, hand);
+  const grip = doc.createElement('i');
+  grip.className = 'cm-grip';
+  options.prepend(grip, tabs, hand);
+
+  // свиток смахивается вниз, как остальные шторки; закрывает его родная кнопка, чтобы Таверна не сбилась
+  const off = [];
+  const listen = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); off.push(() => target.removeEventListener(type, fn, opts)); };
+  startSwipeDown(options, { listen, close: () => $(button).trigger('click'), allowed: () => true, panels: '#options' });
 
   let editing = false;
   settings.hand ??= { presets: {}, hideTop: [], wand: [], labels: {} };
@@ -80,7 +88,8 @@ export function startScroll(doc, { settings, save }) {
   hand.addEventListener('click', onClick);
   return () => {
     button.removeEventListener('click', reset);
-    scroll.remove(); tabs.remove(); hand.remove();
+    for (const fn of off) fn();
+    scroll.remove(); grip.remove(); tabs.remove(); hand.remove();
     options.classList.remove('cm-hand-on');
   };
 }

@@ -2,7 +2,7 @@
  * Шторка уезжает вниз за пальцем. Тянуть можно за полоску и шапку всегда,
  * за остальное только когда содержимое прокручено в самый верх: иначе палец листает список.
  */
-const HANDLE = '.cm-grip, .cm-sheet-head, .cm-sub-head';
+const HANDLE = '.cm-grip, .cm-sheet-head, .cm-sub-head, .cm-hand-tabs';
 const OWN_GESTURE = 'input, textarea, select';   // ползунки и поля двигаются сами
 const FAR = 90;     // px: дальше этого шторка закрывается
 const FLICK = 0.5;  // px/мс: быстрый смах закрывает и с меньшего расстояния
@@ -14,12 +14,12 @@ const scrolled = (from, panel) => {
   return false;
 };
 
-export function startSwipeDown(sheet, { listen, close, allowed }) {
+export function startSwipeDown(sheet, { listen, close, allowed, panels = '.cm-panel' }) {
   let drag = null;
 
   const settle = (panel, y, then) => {
     panel.style.transition = `transform ${TIME}ms ease-out`;
-    panel.style.transform = y;
+    panel.style.setProperty('transform', y, 'important');
     if (then) setTimeout(then, TIME);
   };
   const release = cancelled => {
@@ -29,13 +29,13 @@ export function startSwipeDown(sheet, { listen, close, allowed }) {
     if (!moving) return;
     if (!cancelled && (dy > FAR || (dy > 30 && speed > FLICK))) {
       // пока ехала, лист могли открыть заново: тогда это уже другая панель, её не трогаем
-      settle(panel, 'translateY(100%)', () => { if (panel.isConnected) close(); });
+      settle(panel, 'translateY(100%)', () => { if (panel.isConnected) close(); panel.style.removeProperty('transform'); });
     } else settle(panel, '');
   };
 
   listen(sheet, 'touchstart', e => {
     release(true);
-    const panel = e.target.closest?.('.cm-panel');
+    const panel = e.target.closest?.(panels);
     if (!panel || e.touches.length !== 1 || !allowed() || e.target.closest(OWN_GESTURE)) return;
     if (!e.target.closest(HANDLE) && scrolled(e.target, panel)) return;
     const { clientX: x, clientY: y } = e.touches[0];
@@ -58,7 +58,7 @@ export function startSwipeDown(sheet, { listen, close, allowed }) {
     const shift = Math.max(0, dy);
     drag.speed = (shift - drag.dy) / Math.max(1, e.timeStamp - drag.at);
     Object.assign(drag, { dy: shift, at: e.timeStamp });
-    drag.panel.style.transform = `translateY(${shift}px)`;
+    drag.panel.style.setProperty('transform', `translateY(${shift}px)`, 'important');
   }, { passive: false });
 
   listen(sheet, 'touchend', () => release(false), { passive: true });

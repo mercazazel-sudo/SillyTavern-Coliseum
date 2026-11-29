@@ -371,7 +371,7 @@ export function startShell(doc, { settings, save, shared }) {
       toggleDrawer('right-nav-panel');
       $('#rm_button_selected_ch').trigger('click');
     };
-    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: personaPage, ext: extPage, chats: (k, ctx_) => chatsPage(k, { ...ctx_, shared }), card: cardPage, links: linksPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
+    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: (k, ctx_) => personaPage(k, { ...ctx_, settings, save }), ext: extPage, chats: (k, ctx_) => chatsPage(k, { ...ctx_, shared }), card: cardPage, links: linksPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
     sub.exit = () => close();
     sub.kind = kind;
     const asked = moves;
@@ -700,6 +700,8 @@ export function startShell(doc, { settings, save, shared }) {
   };
   const stepBack = () => {
     if (body.classList.contains('cm-deleting')) return;
+    const ask = doc.querySelector('.col-ask');   // диалог анкеты
+    if (ask) { ask.click(); return; }
     const dialog = popup();
     // как Escape: окно, которое закрывать нельзя, само это и отклонит
     if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
