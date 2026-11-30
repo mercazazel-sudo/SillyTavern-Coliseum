@@ -92,6 +92,8 @@ One SillyTavern extension with two full visual styles: ancient Coliseum and medi
 
 ![Мобильная версия: чат](docs/mobile-chat.jpg)
 
+Если вам интересны другие мобильные интерфейсы, можете ознакомиться с [Pocket Tavern](https://github.com/mercazazel-sudo/SillyTavern-PocketTavern).
+
 ## Установка
 
 В SillyTavern откройте **Extensions → Install extension** и вставьте:
