@@ -349,7 +349,10 @@ body.col-on.col-home-on #sheld { visibility: hidden; }
 .col-atr { max-width: 900px; margin: 0 auto; }
 .col-gl { font: 400 calc(13px * var(--col-fs, 1)) var(--col-f-head); letter-spacing: .2em; text-transform: uppercase; color: var(--col-faint); }
 .col-greet { position: relative; margin: 36px 0 0; padding: 18px 24px 20px; text-align: center; background: var(--col-card); border: 1px solid var(--col-gold);
-  box-shadow: inset 0 0 0 5px var(--col-card), inset 0 0 0 6px color-mix(in srgb, var(--col-gold) 55%, transparent), 0 10px 24px -14px var(--col-shadow); }
+  box-shadow: 0 10px 24px -14px var(--col-shadow); }
+/* внутренняя рамка приветствия повторяет домик: скаты идут вдоль крыши, стены и пол в 5 px от края */
+.col-greet > .col-inframe { position: absolute; z-index: 1; left: 5px; right: 5px; top: -22px; bottom: 5px; pointer-events: none; background: color-mix(in srgb, var(--col-gold) 55%, transparent);
+  clip-path: polygon(0 28px, 50% 0, 100% 28px, 100% 100%, 0 100%, 0 28px, 1px 28.5px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 28.5px, 50% 1.2px, 1px 28.5px); }
 .col-greet::before, .col-greet::after { content: ""; position: absolute; left: -1px; right: -1px; clip-path: polygon(0 100%, 50% 0, 100% 100%); pointer-events: none; }
 .col-greet::before { top: -28px; height: 28px; background: var(--col-gold); }
 .col-greet::after { top: -26px; height: 27px; background: var(--col-card); }

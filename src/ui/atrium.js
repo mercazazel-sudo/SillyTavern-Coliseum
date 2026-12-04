@@ -89,7 +89,7 @@ export function startAtrium(doc, { shared }) {
     const labels = shared.appearance?.current?.().labels ?? { home: 'Атриум', chars: 'Пантеон' };
     root.setAttribute('aria-label', labels.home);
     root.innerHTML = `<div class="col-atr">
-      <header class="col-greet"><i class="col-dragon" aria-hidden="true"></i><i class="col-ny-garland" aria-hidden="true"></i><i class="col-ny-dhat" aria-hidden="true"></i><div class="col-gl">${escapeHtml(labels.home)}</div><h2>${greeting(hour)}</h2><div class="col-rule"><i></i></div><p>${escapeHtml(maxim)}</p></header>
+      <header class="col-greet"><i class="col-inframe" aria-hidden="true"></i><i class="col-dragon" aria-hidden="true"></i><i class="col-ny-garland" aria-hidden="true"></i><i class="col-ny-dhat" aria-hidden="true"></i><div class="col-gl">${escapeHtml(labels.home)}</div><h2>${greeting(hour)}</h2><div class="col-rule"><i></i></div><p>${escapeHtml(maxim)}</p></header>
       <section class="col-me">
         <div class="col-me-main">${portrait(me)}<div class="col-me-txt"><div class="col-gl">Сейчас на тебе</div><h3>${escapeHtml(name)}</h3>
           <p class="col-ttl">${escapeHtml(me?.title || 'без титула')}</p><button type="button" class="menu_button" data-open="masks">Все маски</button></div></div>
