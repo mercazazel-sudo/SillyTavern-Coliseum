@@ -15,6 +15,13 @@ const num = n => Number(n || 0).toLocaleString('ru-RU');
 const time = value => new Date(value).getTime() || 0;
 const day = value => new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const bare = file => String(file).replace(/\.jsonl$/, '');
+/** Имя маски для плитки: длинное растягивает весь ряд, поэтому остаётся первое слово (полное имя в подсказке). */
+const brief = name => {
+  const full = String(name).trim();
+  if (full.length <= 12) return full;
+  const first = full.split(/\s+/)[0];
+  return first.length <= 10 ? first : `${first.slice(0, 8)}…`;
+};
 /** Отпечаток чатов: сколько их, сколько в них сообщений и когда было последнее. */
 const stamp = chats => [chats.length, chats.reduce((s, c) => s + (Number(c.chat_items) || 0), 0), Math.max(0, ...chats.map(c => time(c.last_mes)))].join(':');
 
@@ -80,7 +87,7 @@ export function startTrophies(doc, { settings, save, shared }) {
       ['fa-route', 'Самый длинный', num(longest)],
       ['fa-clock', 'Виделись', last ? ago(last) || day(last) : '—'],
       ['fa-handshake', 'Первая встреча', deep?.first ? day(deep.first) : unknown, dug],
-      ['fa-masks-theater', 'Маска', deep?.mask?.name ?? unknown, deep?.mask ? `${deep.mask.name}: реплик ${num(deep.mask.n)}` : dug],
+      ['fa-masks-theater', 'Маска', deep?.mask ? brief(deep.mask.name) : unknown, deep?.mask ? `${deep.mask.name}: реплик ${num(deep.mask.n)}` : dug],
     ];
     const all = medals(chats.length, messages, longest, deep);
     const stale = !!deep && deep.stamp !== stamp(chats);

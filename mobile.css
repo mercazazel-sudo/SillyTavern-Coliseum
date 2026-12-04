@@ -384,6 +384,6 @@ html body.col-mob #cm-sheet[data-kind="chartro"] .col-trophies { margin-top: 14p
 html body.col-mob #cm-sheet[data-kind="chartro"] .col-trophies > .col-tro-head:first-child { display: none; }
 html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-tile { padding: 10px 4px 8px; }
 html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-tile b { width: 100%; min-height: 2.4em; font-size: calc(17px * var(--col-fs, 1)); line-height: 1.1; text-align: center; text-wrap: balance; }
-html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-tile small { font-size: calc(10px * var(--col-fs, 1)); letter-spacing: .04em; line-height: 1.2; text-align: center; }
+html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-tile small { display: flex; align-items: center; justify-content: center; min-height: 2.4em; font-size: calc(10px * var(--col-fs, 1)); letter-spacing: .04em; line-height: 1.2; text-align: center; }
 html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-coins small { display: block; width: 100%; text-align: center; text-wrap: balance; }
 html body.col-mob #cm-sheet[data-kind="chartro"] .col-tro-next { margin: 16px 12px 4px; text-align: center; text-wrap: balance; }
