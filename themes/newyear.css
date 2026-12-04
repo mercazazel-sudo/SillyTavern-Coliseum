@@ -19,13 +19,9 @@ body.col-ny:not(.col-lv) .col-win .col-me-big { margin-top: 20px; }   /* вер�
 
 body.col-ny:not(.col-lv) .col-win .col-masks .col-ms-head, body.col-ny:not(.col-lv) .col-win.col-masks .col-ms-head { padding: 18px 0 0 14px; }
 
-/* гирлянда с лампочками: два ряда огней мигают по очереди */
+/* гирлянда с игрушками */
 body.col-ny:not(.col-lv) .col-ny-garland { display: block; pointer-events: none; }
 .col-ny-garland > svg { display: block; overflow: visible; }
-.col-ny-a { animation: col-ny-blink 2.6s ease-in-out infinite; }
-.col-ny-b { animation: col-ny-blink 2.6s ease-in-out -1.3s infinite; }
-@keyframes col-ny-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .col-ny-a, .col-ny-b { animation: none; } }
 
 /* снежинка вместо ромба и лилии на разделителях */
 html body.col-ny.col-on:not(.col-lv):not(.col-ny-no-flakes) .col-rule i { width: 18px; height: 18px; border: 0; transform: none; background: currentColor;
@@ -44,10 +40,11 @@ body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col
   background: var(--ny-tree) center bottom / contain no-repeat; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .45));
 }
 
-/* ───────── ПК: лампочки по крыше приветствия, колпак дракону ───────── */
+/* ───────── ПК: гирлянда по крыше приветствия, колпак дракону ───────── */
 /* узел поднят на 40px (LIFT в newyear.js) и шириной с крышу (она на 1px шире приветствия с каждой стороны) */
 body.col-ny.col-on:not(.col-lv) #col-atrium .col-greet > .col-ny-garland { position: absolute; left: -1px; width: calc(100% + 2px); top: -40px; height: 100px; z-index: 2; }
-body.col-ny.col-on:not(.col-lv):not(.col-mob) #col-atrium .col-greet { padding-top: 38px; }   /* подпись не прячется за огнями */
+body.col-ny.col-on:not(.col-lv):not(.col-mob) #col-atrium .col-greet { padding-top: 38px; }   /* подпись не прячется за зубцами и шнуром */
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-lights) #col-atrium .col-greet { padding-top: 52px; }   /* ниже игрушек */
 body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-dragon { z-index: 3; }
 body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-ny-dhat {
   display: block; position: absolute; right: 70px; bottom: calc(100% + 155px); width: 50px; aspect-ratio: 360 / 276; z-index: 4; pointer-events: none;
@@ -58,8 +55,17 @@ body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-
 }
 
 /* ───────── телефон ───────── */
-html body.col-mob.col-ny:not(.col-lv) #cm-page .col-ny-garland { position: relative; width: 100%; align-self: stretch; flex: none; height: 56px; margin: -6px 0 4px; overflow: visible; }
-html body.col-mob.col-ny #cm-page .col-ny-garland > svg { width: 100%; height: 100%; fill: initial; stroke: none; }   /* у телефона свой размер для значков */
+/* телефон: картинка гирлянды вверху главной, чуть приподнята, чтобы не касаться карточки персоны */
+html body.col-mob.col-ny:not(.col-lv) #cm-page .col-ny-garland { position: relative; width: 100%; align-self: stretch; flex: none; aspect-ratio: 1235 / 223; margin: -12px 0 12px; overflow: visible; font-style: normal; }
+#cm-page .col-ny-garland > img { display: block; width: 100%; height: 100%; }
+.col-ny-bulb { position: absolute; width: 15%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; animation: col-ny-bulb 2.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 236, 160, .95) 0 11%, rgba(255, 186, 55, .9) 17%, rgba(255, 160, 35, .42) 33%, rgba(255, 150, 30, 0) 68%); }
+.col-ny-bulb-b { animation-delay: -1.2s; }
+/* ПК: свечение лампочек на крыше */
+.col-ny-glow { mix-blend-mode: screen; animation: col-ny-bulb 2.4s ease-in-out infinite; }
+.col-ny-glow-b { animation-delay: -1.2s; }
+@keyframes col-ny-bulb { 0%, 100% { opacity: 1; } 50% { opacity: .08; } }
+@media (prefers-reduced-motion: reduce) { .col-ny-bulb, .col-ny-glow { animation: none; opacity: .8; } }
 /* колпак рисунку у маски (спящий дракон, в Колизее статуя): стоит в строке перед ним и не занимает места */
 html body.col-mob.col-ny:not(.col-lv) .cm-me-box::before {
   --ny-st: min(80px, calc(100vw - 262px));   /* ширина статуи, как у .cm-me-box::after */

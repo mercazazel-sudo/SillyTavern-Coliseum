@@ -1,6 +1,6 @@
 /**
- * «Новогоднее настроение»: гирлянды с лампочками по крыше приветствия и вверху главной телефона, колпак драконам и статуе,
- * хвоя на колонне, еловые арки вокруг портретов (узлы .col-ny-arch ставятся рядом с аркой по её настоящему размеру). Модуль вешает на body класс col-ny и рисует лампочки в узлах .col-ny-garland по их настоящему размеру:
+ * «Новогоднее настроение»: гирлянда с носочками, шарами и сердечками по крыше приветствия и вверху главной телефона, колпак драконам и статуе,
+ * хвоя на колонне, еловые арки вокруг портретов (узлы .col-ny-arch ставятся рядом с аркой по её настоящему размеру). Модуль вешает на body класс col-ny и наполняет узлы .col-ny-garland (на ПК по их настоящему размеру):
  * в Колизее по скатам портика, в Камелоте по зубцам. Остальное в themes/newyear.css.
  * Картинки не перехватывают нажатия. В режиме для слабовидящих (body.col-lv) их нет.
  */
@@ -9,11 +9,10 @@ import { report } from '../core/guard.js';
 const ROOF = 28;       // высота крыши приветствия (зубцы и скаты), px; та же, что у .col-greet::before
 const LIFT = 40;       // на сколько узел гирлянды поднят над верхом приветствия (themes/newyear.css)
 const MERLON = 34;     // ширина зубца Камелота (themes/camelot.css)
-const COLORS = [['#ffe9a8', '#ffb300'], ['#ffb0a4', '#e0261a'], ['#bfe6ff', '#1f86e0'], ['#c4f2c0', '#2fa84a']];
 
 /** Части праздника, каждую можно выключить отдельно (раздел «Праздник»). desktop: только на ПК. */
 export const PARTS = [
-  { key: 'nyLights', title: 'Огни', hint: 'Гирлянды с лампочками по крыше приветствия и вверху главной телефона.' },
+  { key: 'nyLights', title: 'Гирлянда', hint: 'С носочками, шарами и сердечками: по крыше приветствия и вверху главной телефона. Мигают только лампочки.' },
   { key: 'nyArches', title: 'Еловые арки', hint: 'Вокруг портретов персонажей и персон.' },
   { key: 'nyFlakes', title: 'Снежинки на разделителях', hint: 'Вместо лилии и ромба: под названием в колонне и под приветствием.', desktop: true },
   { key: 'nyDeer', title: 'Белый олень', hint: 'В Камелоте вместо дракона над приветствием и спящего дракона в телефоне.' },
@@ -29,12 +28,8 @@ const FRAMES = '#col-atrium .col-frame, #col-atrium .col-pframe, .col-win .col-m
 /** Где на картинке арки проходит середина гирлянды: левый край, правый, верх и где кончается густая хвоя внизу (доли картинки). */
 const FIT = { coliseum: [.072, .928, .047, .972], camelot: [.076, .918, .082, .972] };
 
-/** Точки крепления и глубина провиса для узла шириной w. */
-function layout(node, w) {
-  const greet = node.closest('.col-greet');
-  if (!greet) {   // телефон: прямая нить, три полукруга
-    return { pins: [0, 1, 2, 3].map(i => [4 + (w - 8) * i / 3, 8]), sag: 24 };
-  }
+/** Точки крепления и глубина провиса шнура на крыше приветствия шириной w. */
+function layout(node, greet, w) {
   const k = Math.min(1, w / 900);
   const top = LIFT - ROOF;
   if (node.ownerDocument.body.dataset.colAppearance === 'camelot') {
@@ -52,35 +47,47 @@ function layout(node, w) {
   return { pins: [[0, LIFT], [w / 4, LIFT - ROOF / 2], [w / 2, top], [w * 3 / 4, LIFT - ROOF / 2], [w, LIFT]], sag: Math.max(20, 32 * k) };
 }
 
+const asset = name => new URL(`../../assets/newyear/${name}.webp`, import.meta.url).href;
+/** Игрушки для крыши: [ширина, высота, точка на шнуре по x и y] в пикселях рисунка; на экране в TOY раз меньше. */
+const TOYS = {
+  sock: [250, 440, 136, 30], ball: [221, 333, 110, 1], ball2: [220, 332, 109, 1], heart: [261, 296, 131, 1], bulb: [194, 366, 96, 6],
+};
+const ORDER = ['sock', 'ball', 'heart', 'bulb', 'ball2'];
+const TOY = .108;
+const GLASS = [96, 260];   // середина стекла лампочки
+
 let serial = 0;
+/** Шнур по точкам крепления и развешанные на нём игрушки; светятся только лампочки, через одну в противофазе. */
 function drawing(pins, sag, w, h) {
   const id = `nyg${++serial}`;
-  let wires = '', index = 0;
-  const lamps = ['', ''];
-  const lamp = (x, y) => {
-    const c = index % COLORS.length, [light, color] = COLORS[c];
-    lamps[index++ % 2] += `<circle cx="${x}" cy="${y + 8}" r="14" fill="url(#${id}-${c})"/><rect x="${x - 2.4}" y="${y - 1}" width="4.8" height="4" rx="1" fill="#8a7640"/><ellipse cx="${x}" cy="${y + 8}" rx="4" ry="5.8" fill="${color}"/><ellipse cx="${x - 1.3}" cy="${y + 6}" rx="1.4" ry="2.4" fill="${light}"/>`;
-  };
+  let cord = '', toys = '', glows = '', count = 0, lit = 0;
   for (let s = 1; s < pins.length; s++) {
     const p = pins[s - 1], q = pins[s];
     const c1 = [p[0] + (q[0] - p[0]) * .08, p[1] + sag * 1.33], c2 = [q[0] - (q[0] - p[0]) * .08, q[1] + sag * 1.33];
     const d = `M${p} C${c1} ${c2} ${q}`;
-    wires += `<path d="${d}" fill="none" stroke="#0b100c" stroke-width="2.6"/><path d="${d}" fill="none" stroke="#c8a95c" stroke-width="1"/>`;
+    cord += `<path d="${d}" fill="none" stroke="#8d7f66" stroke-width="3"/><path d="${d}" fill="none" stroke="#f1e8d6" stroke-width="1.9"/><path d="${d}" fill="none" stroke="#b9a985" stroke-width="1.9" stroke-dasharray="1.5 4"/>`;
     const at = t => [0, 1].map(i => (1 - t) ** 3 * p[i] + 3 * (1 - t) ** 2 * t * c1[i] + 3 * (1 - t) * t * t * c2[i] + t ** 3 * q[i]);
     const points = Array.from({ length: 101 }, (_, i) => at(i / 100));
     const length = [0];
     for (let i = 1; i < points.length; i++) length.push(length[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
-    // у узлов отступаем, чтобы лампочки соседних полукругов не слипались
-    const total = length[length.length - 1], edge = 17, count = Math.max(2, Math.floor((total - edge * 2) / 21) + 1);
-    for (let j = 0; j < count; j++) {
-      const i = length.findIndex(v => v >= edge + (total - edge * 2) * j / (count - 1));
-      lamp(...points[i < 0 ? points.length - 1 : i]);
+    const total = length[length.length - 1], edge = 8, n = Math.max(1, Math.round((total - edge * 2) / 40));
+    for (let j = 0; j < n; j++) {
+      const i = length.findIndex(v => v >= edge + (total - edge * 2) * (j + .5) / n);
+      const [px, py] = points[i < 0 ? points.length - 1 : i];
+      const name = ORDER[count++ % ORDER.length], [tw, th, ax, ay] = TOYS[name];
+      const x = px - ax * TOY, y = py - ay * TOY;
+      toys += `<image href="${asset(`orn-${name}`)}" x="${x}" y="${y}" width="${tw * TOY}" height="${th * TOY}"/>`;
+      if (name === 'bulb') glows += `<circle class="col-ny-glow${lit++ % 2 ? ' col-ny-glow-b' : ''}" cx="${x + GLASS[0] * TOY}" cy="${y + GLASS[1] * TOY}" r="22" fill="url(#${id})"/>`;
     }
   }
   const knots = pins.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#e6c36e" stroke="#5a4a1e" stroke-width="1"/>`).join('');
-  const defs = COLORS.map(([, color], c) => `<radialGradient id="${id}-${c}"><stop offset="0" stop-color="${color}" stop-opacity=".75"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`).join('');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="visible"><defs>${defs}</defs>${wires}<g class="col-ny-a">${lamps[0]}</g><g class="col-ny-b">${lamps[1]}</g>${knots}</svg>`;
+  const defs = `<radialGradient id="${id}"><stop offset=".16" stop-color="#ffeca0" stop-opacity=".95"/><stop offset=".3" stop-color="#ffbb37" stop-opacity=".85"/><stop offset=".58" stop-color="#ffa023" stop-opacity=".35"/><stop offset="1" stop-color="#ff961e" stop-opacity="0"/></radialGradient>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="visible"><defs>${defs}</defs>${cord}${toys}${glows}${knots}</svg>`;
 }
+
+/** Телефон: готовая картинка той же гирлянды, поверх неё свечение на трёх лампочках (места в долях картинки). */
+const STRIP_LAMPS = [[375, false], [770, true], [1169, false]];
+const strip = () => `<img src="${asset('garland-socks')}" alt="" draggable="false">${STRIP_LAMPS.map(([x, other]) => `<b class="col-ny-bulb${other ? ' col-ny-bulb-b' : ''}" style="left:${(x / 1235 * 100).toFixed(2)}%;top:${(139 / 223 * 100).toFixed(2)}%"></b>`).join('')}`;
 
 export function startNewYear(doc, { settings, save, shared }) {
   const view = doc.defaultView;
@@ -130,13 +137,14 @@ export function startNewYear(doc, { settings, save, shared }) {
     for (const node of doc.querySelectorAll('.col-ny-garland')) {
       try {
         sizes?.observe(node);
+        const greet = node.closest('.col-greet');
         const w = Math.round(node.offsetWidth), h = Math.round(node.offsetHeight);
         if (!w || !h) continue;   // главная сейчас скрыта: нарисуем, когда появится
-        const { pins, sag } = layout(node, w);
-        const key = JSON.stringify([w, h, sag, pins]);
+        const hung = greet ? layout(node, greet, w) : null;
+        const key = hung ? JSON.stringify([w, h, hung.sag, hung.pins]) : 'strip';
         if (node.dataset.key === key && node.firstChild) continue;
         node.dataset.key = key;
-        node.innerHTML = drawing(pins, sag, w, h);
+        node.innerHTML = hung ? drawing(hung.pins, hung.sag, w, h) : strip();
       } catch (error) { report('гирлянда', error); }
     }
   };
