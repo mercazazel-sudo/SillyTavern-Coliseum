@@ -66,7 +66,12 @@ html body.col-mob.col-ny:not(.col-lv) .cm-me-box::before {
   content: ''; order: 1; flex: none; align-self: flex-end; width: 24px; height: 18px; margin: 0 -36px calc(var(--ny-st) * 1.61 - 22px) 0; z-index: 2; pointer-events: none;
   background: var(--ny-hat) center / contain no-repeat; transform: translateX(calc(var(--ny-st) * .51 - 14px)) rotate(-14deg);
 }
-html body.col-mob.col-ny:not(.col-lv)[data-col-appearance="camelot"] .cm-me-box::before { width: 36px; height: 28px; margin: 0 -48px 14px 0; transform: translateX(24px) rotate(14deg); }
+/* спящий дракон сжимается вместе с экраном: размер и место колпака считаются от его ширины, иначе колпак съезжает с головы */
+html body.col-mob.col-ny:not(.col-lv)[data-col-appearance="camelot"] .cm-me-box::before {
+  --ny-dr: min(128px, calc(100vw - 262px));   /* ширина дракона, как у .cm-me-box::after */
+  width: calc(var(--ny-dr) * .281); height: calc(var(--ny-dr) * .219);
+  margin: 0 calc(var(--ny-dr) * -.281 - 12px) calc(var(--ny-dr) * .203 - 12px) 0; transform: translateX(calc(var(--ny-dr) * .187)) rotate(14deg);
+}
 @media (orientation: landscape) and (max-height: 540px) {
   html body.col-mob.col-ny:not(.col-lv) .cm-me-box::before { content: none; }
 }
