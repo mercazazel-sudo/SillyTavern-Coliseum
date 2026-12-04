@@ -56,7 +56,7 @@ export function startTrophies(doc, { settings, save, shared }) {
   const icon = name => `<i class="fa-solid ${name}" aria-hidden="true"></i>`;
   const tile = ([sign, label, value, hint = '']) => `<div class="col-tro-tile"${hint ? ` title="${esc(hint)}"` : ''}>${icon(sign)}<b>${esc(value)}</b><small>${esc(label)}</small></div>`;
   const coin = m => {
-    const state = m.done ? 'получена' : m.known ? `пройдено ${Math.floor(m.part * 100)}%` : 'сначала раскопай подробности';
+    const state = m.done ? 'получена' : m.known ? `пройдено ${Math.floor(m.part * 100)}%` : 'сначала уточни подробности';
     return `<li class="col-tro-coin${m.done ? ' done' : ''}" title="${esc(`${m.name}: ${state}`)}">
       <span style="--p:${Math.floor(m.part * 100)}">${icon(m.icon)}</span><small>${esc(m.name)}</small></li>`;
   };
@@ -73,7 +73,7 @@ export function startTrophies(doc, { settings, save, shared }) {
     const longest = Math.max(...chats.map(c => Number(c.chat_items) || 0));
     const last = Math.max(...chats.map(c => time(c.last_mes)));
     const unknown = deep ? '—' : '?';
-    const dug = deep ? '' : 'Станет известно после «Раскопать подробности»';
+    const dug = deep ? '' : 'Станет известно после «Уточнить подробности»';
     const tiles = [
       ['fa-book', 'Чатов', num(chats.length)],
       ['fa-comments', 'Сообщений', num(messages)],
@@ -89,8 +89,8 @@ export function startTrophies(doc, { settings, save, shared }) {
     host.innerHTML = `${head('Трофеи')}
       <div class="col-tro-tiles">${tiles.map(tile).join('')}</div>
       ${deep?.failed ? `<p class="col-note">Не прочитано чатов: ${deep.failed}.</p>` : ''}
-      ${stale ? '<p class="col-note">С прошлых раскопок чаты изменились.</p>' : ''}
-      ${again ? `<div class="col-btnrow col-center"><button type="button" class="col-btn col-mini" data-deep ${entry.busy ? 'disabled' : ''}>${entry.busy ? esc(entry.progress) : deep ? 'Раскопать заново' : 'Раскопать подробности'}</button></div>` : ''}
+      ${stale ? '<p class="col-note">Чаты изменились, подробности стоит уточнить заново.</p>' : ''}
+      ${again ? `<div class="col-btnrow col-center"><button type="button" class="col-btn col-mini" data-deep ${entry.busy ? 'disabled' : ''}>${entry.busy ? esc(entry.progress) : deep ? 'Уточнить заново' : 'Уточнить подробности'}</button></div>` : ''}
       ${head(`Награды ${all.filter(m => m.done).length} из ${all.length}`)}
       <ul class="col-tro-coins">${all.map(coin).join('')}</ul>
       <p class="col-tro-next">${next ? esc(`Ближайшая: «${next.name}», ещё ${num(next.left)} ${word(next.left, next.words)}.`)
@@ -170,9 +170,9 @@ export function startTrophies(doc, { settings, save, shared }) {
       <div class="col-tb-list">${rows.map(r => `<button type="button" class="col-tb-row" data-trow="${esc(r.ch.avatar)}">
         <span class="col-tb-face"><img src="${esc(face(r.ch.avatar))}" alt="" loading="lazy"></span>
         <span class="col-tb-name"><b>${esc(r.ch.name)}</b><small>чатов ${num(r.chats)} · сообщений ${num(r.messages)}</small><u><s style="width:${Math.max(1, Math.round(r.messages / top * 100))}%"></s></u></span>
-        <span class="col-tb-medals">${r.all.map(m => `<i class="fa-solid ${m.icon}${m.done ? ' got' : ''}" title="${esc(`${m.name}: ${m.done ? 'получена' : m.known ? 'ещё нет' : 'сначала раскопай подробности'}`)}"></i>`).join('')}</span>
+        <span class="col-tb-medals">${r.all.map(m => `<i class="fa-solid ${m.icon}${m.done ? ' got' : ''}" title="${esc(`${m.name}: ${m.done ? 'получена' : m.known ? 'ещё нет' : 'сначала уточни подробности'}`)}"></i>`).join('')}</span>
         <em>${r.done} из 8</em></button>`).join('')}</div>
-      ${rows.length ? `<p class="col-note">Награды за знакомство считаются у раскопанных персонажей: ${dug} из ${rows.length}.</p>` : ''}`;
+      ${rows.length ? `<p class="col-note">Награды за знакомство считаются там, где уточнены подробности: ${dug} из ${rows.length}.</p>` : ''}`;
     if (board.dataset.html !== html || !board.firstChild) { board.dataset.html = html; board.innerHTML = html; }
   };
 

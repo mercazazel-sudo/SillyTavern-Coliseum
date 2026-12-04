@@ -306,7 +306,7 @@ export function startShell(doc, { settings, save, shared }) {
     }
     else if (state.sheet === 'chartro') {
       const ch = st.ctx().characters.find(c => c.avatar === state.charId);
-      rows = subHead('Трофеи персонажа', 'chartro-back') + (ch ? `<div class="cm-sheet-head">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div><div class="col-trophies"></div>` : '');
+      rows = subHead('Трофеи персонажа', 'chartro-back') + (ch ? `<div class="cm-tro-hero">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div><div class="col-trophies"></div>` : '');
     }
     else if (state.sheet === 'gallery') {
       const chat = state.recent?.[state.card];
