@@ -37,14 +37,20 @@ export function startAtrium(doc, { shared }) {
     return !!ctx && (ctx.characterId !== undefined && ctx.characterId !== null || !!ctx.groupId);
   };
 
-  // ── активная маска и список масок берём из родного блока персон ──
-  const personaList = () => [...doc.querySelectorAll('#user_avatar_block .avatar-container')].map(el => ({
-    el,
-    id: el.dataset.avatarId ?? el.querySelector('.avatar')?.dataset.avatarId ?? '',
-    name: el.querySelector('.ch_name')?.textContent?.trim() || el.dataset.avatarId || 'Без имени',
-    title: el.querySelector('.ch_description')?.textContent?.trim() ?? '',
-    active: el.classList.contains('selected') || el.getAttribute('selected') === 'true',
-  })).filter(p => p.id);
+  // ── маски берём из настроек Таверны: родной блок персон постраничный, в нём видна только одна страница ──
+  let personasModule = null;
+  const activeId = () => personasModule?.user_avatar
+    ?? doc.querySelector('#user_avatar_block .avatar-container.selected')?.dataset.avatarId ?? '';
+  const personaList = () => {
+    const ctx = live();
+    const power = ctx?.powerUserSettings ?? {};
+    const names = power.personas ?? {}, descs = power.persona_descriptions ?? {};
+    const now = activeId();
+    const list = Object.keys(names).map(id => ({ id, name: names[id] || id, title: descs[id]?.title ?? '', active: id === now }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    if (!list.some(p => p.active)) { const named = list.find(p => p.name === ctx?.name1); if (named) named.active = true; }
+    return list;
+  };
   const thumb = id => {
     const ctx = live();
     try { return ctx?.getThumbnailUrl?.('persona', id) ?? ''; } catch { return ''; }
@@ -59,7 +65,7 @@ export function startAtrium(doc, { shared }) {
     const ctx = live();
     const personas = personaList();
     const me = personas.find(p => p.active) ?? personas[0] ?? null;
-    const others = personas.filter(p => p !== me).slice(0, 4);
+    const others = personas.filter(p => p !== me);
     const name = me?.name ?? ctx?.name1 ?? 'Странник';
     const hour = new Date().getHours();
     const maxim = MAXIMS[Math.floor(Date.now() / 864e5) % MAXIMS.length];
@@ -76,14 +82,14 @@ export function startAtrium(doc, { shared }) {
           <p class="col-pq">${escapeHtml(preview(chat.mes, 90))}</p>${dots}
           <button type="button" class="menu_button col-go" data-go="${i}">Открыть чат</button>
           <button type="button" class="col-arch-btn" data-menu="${i}" title="Действия с чатом" aria-label="Действия с чатом" aria-haspopup="true" aria-expanded="${menuOpen === i}"><i class="fa-solid fa-ellipsis"></i></button>
-          ${menuOpen === i ? `<div class="col-cmenu" role="menu"><button type="button" role="menuitem" data-new="${i}" title="Начать с этим персонажем новый чат"><i class="fa-solid fa-plus"></i>Новый чат</button><button type="button" role="menuitem" data-arch="${i}" title="Завершённая игра: чат уйдёт с главной, остальные чаты персонажа останутся"><i class="fa-solid fa-box-archive"></i>Убрать в архив</button><button type="button" role="menuitem" data-del="${i}" title="Удалить файл чата целиком"><i class="fa-solid fa-trash-can"></i>Удалить чат</button></div>` : ''}</article>`;
+          ${menuOpen === i ? `<div class="col-cmenu" role="menu"><button type="button" role="menuitem" data-new="${i}" title="Начать с этим персонажем новый чат"><i class="fa-solid fa-plus"></i>Новый чат</button><button type="button" role="menuitem" data-all="${i}" title="Список всех чатов этого персонажа"><i class="fa-solid fa-list"></i>Все чаты</button><button type="button" role="menuitem" data-arch="${i}" title="Завершённая игра: чат уйдёт с главной, остальные чаты персонажа останутся"><i class="fa-solid fa-box-archive"></i>Убрать в архив</button><button type="button" role="menuitem" data-del="${i}" title="Удалить файл чата целиком"><i class="fa-solid fa-trash-can"></i>Удалить чат</button></div>` : ''}</article>`;
       }).join('')}</div>`
       : `<p class="col-empty">${escapeHtml(state.loaded ? (state.error || `Чатов пока нет. Откройте персонажа в разделе «${(shared.appearance?.current?.().labels?.chars ?? 'Пантеон')}», и первая беседа появится здесь.`) : 'Загружаю чаты…')}</p>`;
 
     const labels = shared.appearance?.current?.().labels ?? { home: 'Атриум', chars: 'Пантеон' };
     root.setAttribute('aria-label', labels.home);
     root.innerHTML = `<div class="col-atr">
-      <header class="col-greet"><i class="col-dragon" aria-hidden="true"></i><div class="col-gl">${escapeHtml(labels.home)}</div><h2>${greeting(hour)}</h2><div class="col-rule"><i></i></div><p>${escapeHtml(maxim)}</p></header>
+      <header class="col-greet"><i class="col-dragon" aria-hidden="true"></i><i class="col-ny-garland" aria-hidden="true"></i><i class="col-ny-dhat" aria-hidden="true"></i><div class="col-gl">${escapeHtml(labels.home)}</div><h2>${greeting(hour)}</h2><div class="col-rule"><i></i></div><p>${escapeHtml(maxim)}</p></header>
       <section class="col-me">
         <div class="col-me-main">${portrait(me)}<div class="col-me-txt"><div class="col-gl">Сейчас на тебе</div><h3>${escapeHtml(name)}</h3>
           <p class="col-ttl">${escapeHtml(me?.title || 'без титула')}</p><button type="button" class="menu_button" data-open="masks">Все маски</button></div></div>
@@ -158,9 +164,7 @@ export function startAtrium(doc, { shared }) {
     const sw = event.target.closest('[data-persona]');
     if (sw) {
       const persona = root._others?.[Number(sw.dataset.persona)];
-      const jq = view.jQuery ?? globalThis.jQuery;
-      if (persona && jq) jq(persona.el).trigger('click');
-      view.setTimeout(render, 400);
+      if (persona) wear(persona.id);
       return;
     }
     const dot = event.target.closest('[data-dot]');
@@ -171,9 +175,11 @@ export function startAtrium(doc, { shared }) {
     }
     const menu = event.target.closest('[data-menu]');
     if (menu) { const i = Number(menu.dataset.menu); menuOpen = menuOpen === i ? null : i; render(); return; }
-    if (menuOpen !== null && !event.target.closest('[data-del], [data-arch], [data-new]')) { menuOpen = null; render(); return; }
+    if (menuOpen !== null && !event.target.closest('[data-del], [data-arch], [data-new], [data-all]')) { menuOpen = null; render(); return; }
     const fresh = event.target.closest('[data-new]');
     if (fresh) { menuOpen = null; render(); newChat(state.chars[Number(fresh.dataset.new)]); return; }
+    const all = event.target.closest('[data-all]');
+    if (all) { menuOpen = null; render(); const ch = state.chars[Number(all.dataset.all)]; if (ch) shared.chats?.show(ch.avatar); return; }
     const del = event.target.closest('[data-del]');
     if (del) {
       menuOpen = null; render();
@@ -197,6 +203,21 @@ export function startAtrium(doc, { shared }) {
     if (card && !event.target.closest('.col-dots')) { const ch = state.chars[Number(card.dataset.ch)]; if (ch) openChat(ch.chats[ch.cur]); }
   });
 
+  const loadPersonas = async () => {
+    try { personasModule = await import('/scripts/personas.js'); render(); }
+    catch (error) { report('модуль персон', error); }
+  };
+  /** Надеть маску тем же вызовом, что и клик в родном списке: он работает и для масок с других страниц. */
+  const wear = async id => {
+    try {
+      await personasModule?.setUserAvatar(id);
+      render();
+    } catch (error) {
+      report('сменить маску', error);
+      globalThis.toastr?.error?.('Не удалось сменить маску. Подробности в консоли.', 'Колизей');
+    }
+  };
+
   const startTemp = async () => {
     temp = true;
     sync();
@@ -217,7 +238,7 @@ export function startAtrium(doc, { shared }) {
   };
   const ctx0 = live();
   const types = ctx0?.eventTypes ?? {};
-  for (const name of ['CHAT_CHANGED', 'APP_READY']) {
+  for (const name of ['CHAT_CHANGED', 'APP_READY', 'PERSONA_CHANGED']) {
     if (types[name] && ctx0.eventSource?.on) {
       ctx0.eventSource.on(types[name], sync);
       undo.push(() => ctx0.eventSource.removeListener?.(types[name], sync));
@@ -243,5 +264,6 @@ export function startAtrium(doc, { shared }) {
 
   render();
   sync();
+  loadPersonas();
   return () => { for (const fn of undo.reverse()) { try { fn(); } catch (error) { report('откат атриума', error); } } };
 }

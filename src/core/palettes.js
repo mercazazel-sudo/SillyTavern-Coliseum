@@ -154,6 +154,54 @@ export const PALETTES = Object.freeze([
       geo: { G: '#3a3c40', L: '#16171a', Y: '#3a3c40', O: '#6f6648', R: '#4f5b66', grout: '#101113', veil: 0.18 },
     },
   },
+  {
+    id: 'fresco', title: 'Помпейская фреска', dark: true,
+    tokens: { page: '#3a1512', card: '#4a1d18', side: '#2b0f0d', side2: '#391512', ink: '#f7e8d2', ink2: '#e0c4aa', faint: '#b8978a', line: '#733229', gold: '#e0ac4c', gold2: '#f2c870', accent: '#d9a441', 'accent-ink': '#2a1008', tint: '#5c2a20', ok: '#a9cf95', warn: '#ffb08a', shadow: 'rgba(0,0,0,.55)', narr: '#f4b6a8', speech: '#cfdc92', think: '#a9cfe6', 'fl-d': 'rgba(0,0,0,.42)', 'fl-l': 'rgba(255,255,255,.05)', cyl: 'rgba(0,0,0,.48)', 'vein-op': '.18', cap: '#4a1d18', 'st-hi': '#5b2a22', 'st-mid': '#481e19', 'st-lo': '#30110f', 'st-ln': 'rgba(0,0,0,.58)', 'st-hl': 'rgba(255,255,255,.09)' },
+    mosaic: {
+      roman: { G: '#431a15', L: '#8a6232', Y: '#54251d', O: '#8f6a2c', R: '#1f4a4a', grout: '#240c0a', veil: 0.22 },
+      geo: { G: '#6a2c22', L: '#2a0e0b', Y: '#6a2c22', O: '#9a722e', R: '#24504e', grout: '#220b09', veil: 0.18 },
+    },
+  },
+  {
+    id: 'olive', title: 'Оливковая роща', dark: false,
+    tokens: { page: '#eeeddc', card: '#fbfaef', side: '#e0e0c8', side2: '#d3d4b6', ink: '#2a2e1c', ink2: '#505538', faint: '#777b5c', line: '#c2c4a0', gold: '#7d6a1e', gold2: '#a68e34', accent: '#56662a', 'accent-ink': '#ffffff', tint: '#e5e5cc', ok: '#47703a', warn: '#9c4f24', shadow: 'rgba(50,45,35,.18)', narr: '#83424e', speech: '#3d6628', think: '#35557a', 'fl-d': 'rgba(70,60,40,.10)', 'fl-l': 'rgba(255,255,255,.45)', cyl: 'rgba(70,60,40,.12)', 'vein-op': '.24', cap: '#f1f1e0', 'st-hi': '#f1f1e0', 'st-mid': '#ddddc2', 'st-lo': '#c4c6a2', 'st-ln': 'rgba(70,62,45,.40)', 'st-hl': 'rgba(255,255,255,.65)' },
+    mosaic: {
+      roman: { G: '#e9e8d3', L: '#6b7248', Y: '#aeb286', O: '#cdb968', R: '#b58a5c', grout: '#c6c6a4', veil: 0.28 },
+      geo: { G: '#e6e5cd', L: '#4c5430', Y: '#e6e5cd', O: '#c2ab52', R: '#8e9a54', grout: '#bfc09c', veil: 0.22 },
+    },
+  },
+  {
+    id: 'malachite', title: 'Малахит', dark: true,
+    tokens: { page: '#08201e', card: '#0f2d2a', side: '#061716', side2: '#0a211f', ink: '#e4f0e6', ink2: '#b4cdc2', faint: '#7f9d93', line: '#22504a', gold: '#c79a5b', gold2: '#e2bb7e', accent: '#1f8672', 'accent-ink': '#ffffff', tint: '#163b36', ok: '#8fd8a4', warn: '#f0a070', shadow: 'rgba(0,0,0,.55)', narr: '#e8b0b8', speech: '#c6dc8c', think: '#9fcbf0', 'fl-d': 'rgba(0,0,0,.42)', 'fl-l': 'rgba(255,255,255,.05)', cyl: 'rgba(0,0,0,.48)', 'vein-op': '.20', cap: '#0f2d2a', 'st-hi': '#1c453f', 'st-mid': '#11332f', 'st-lo': '#082220', 'st-ln': 'rgba(0,0,0,.58)', 'st-hl': 'rgba(255,255,255,.09)' },
+    mosaic: {
+      roman: { G: '#0e2a27', L: '#4f432a', Y: '#143531', O: '#6d5330', R: '#1c6a5a', grout: '#051312', veil: 0.22 },
+      geo: { G: '#1d4b43', L: '#07201d', Y: '#1d4b43', O: '#7c5e36', R: '#1f7260', grout: '#04110f', veil: 0.18 },
+    },
+  },
+  {
+    id: 'frostmorn', title: 'Морозное утро', dark: false,
+    tokens: { page: '#e9f3fd', card: '#ffffff', side: '#cfe4f8', side2: '#b9d7f3', ink: '#0f2552', ink2: '#33497a', faint: '#5f76a2', line: '#a9c8ea', gold: '#2456a6', gold2: '#4f86cf', accent: '#17469e', 'accent-ink': '#ffffff', tint: '#dcecfb', ok: '#1f6e68', warn: '#9a4636', shadow: 'rgba(30,60,110,.18)', narr: '#4a3f92', speech: '#0f5f86', think: '#2456a6', 'fl-d': 'rgba(30,70,130,.10)', 'fl-l': 'rgba(255,255,255,.55)', cyl: 'rgba(30,70,130,.12)', 'vein-op': '.22', cap: '#f4f9ff', 'st-hi': '#f6faff', 'st-mid': '#d6e8fa', 'st-lo': '#b4d0ee', 'st-ln': 'rgba(40,70,120,.34)', 'st-hl': 'rgba(255,255,255,.75)' },
+    mosaic: {
+      roman: { G: '#edf5fd', L: '#2f6cb8', Y: '#c6def5', O: '#7aaede', R: '#1d4d9c', grout: '#bcd5ee', veil: 0.22 },
+      geo: { G: '#edf5fd', L: '#2f6cb8', Y: '#c6def5', O: '#7aaede', R: '#1d4d9c', grout: '#bcd5ee', veil: 0.22 },
+    },
+  },
+  {
+    id: 'bordofir', title: 'Ель и бордо', dark: true,
+    tokens: { page: '#0a2218', card: '#541925', side: '#061a11', side2: '#061a11', ink: '#fbefdc', ink2: '#ecd4cc', faint: '#ddd6cc', line: '#7c4450', gold: '#e9c46e', gold2: '#fbdd98', accent: '#7a2436', 'accent-ink': '#ffffff', tint: '#061a11', ok: '#bfe8b0', warn: '#ffd0a0', shadow: 'rgba(0,0,0,.5)', narr: '#ffd2c8', speech: '#ecf0ae', think: '#cfe0ff', 'fl-d': 'rgba(0,0,0,.34)', 'fl-l': 'rgba(255,255,255,.07)', cyl: 'rgba(0,0,0,.4)', 'vein-op': '0', cap: '#541925', 'st-hi': '#1a4533', 'st-mid': '#0f2f22', 'st-lo': '#071b13', 'st-ln': 'rgba(0,0,0,.55)', 'st-hl': 'rgba(255,255,255,.09)' },
+    mosaic: {
+      roman: { G: '#0f3524', L: '#1d5a3a', Y: '#092217', O: '#a8863e', R: '#8a2438', grout: '#04120c', veil: 0.18 },
+      geo: { G: '#0f3524', L: '#1d5a3a', Y: '#092217', O: '#a8863e', R: '#8a2438', grout: '#04120c', veil: 0.18 },
+    },
+  },
+  {
+    id: 'winternight', title: 'Зимняя ночь', dark: true,
+    tokens: { page: '#0a1736', card: '#17326b', side: '#081230', side2: '#081230', ink: '#ffffff', ink2: '#dcecff', faint: '#a9c4e8', line: '#3f66ae', gold: '#a8d8ff', gold2: '#d8eeff', accent: '#2a62c4', 'accent-ink': '#ffffff', tint: '#081230', ok: '#a8e6d0', warn: '#ffd0b0', shadow: 'rgba(0,0,0,.5)', narr: '#d8c8ff', speech: '#bfeaff', think: '#a8d8ff', 'fl-d': 'rgba(0,0,0,.34)', 'fl-l': 'rgba(255,255,255,.07)', cyl: 'rgba(0,0,0,.4)', 'vein-op': '0', cap: '#17326b', 'st-hi': '#17326b', 'st-mid': '#17326b', 'st-lo': '#081230', 'st-ln': 'rgba(0,0,0,.45)', 'st-hl': 'rgba(255,255,255,.12)' },
+    mosaic: {
+      roman: { G: '#102552', L: '#1d4a94', Y: '#0a1838', O: '#8cc4f2', R: '#3a78c8', W: '#1c428a', Z: '#eef5ff', grout: '#050c20', veil: 0.18 },
+      geo: { G: '#102552', L: '#1d4a94', Y: '#0a1838', O: '#8cc4f2', R: '#3a78c8', W: '#1c428a', Z: '#eef5ff', grout: '#050c20', veil: 0.18 },
+    },
+  },
   CLEAR_PALETTE,
   CLEAR2_PALETTE,
 ]);
@@ -209,6 +257,9 @@ export function deriveCustom(input) {
   return { id: 'custom', title: 'Моя палитра', dark, tokens, mosaic };
 }
 
+/** Убранные палитры: у кого сохранена такая, получает замену, а не палитру по умолчанию. */
+const MOVED = { aegean: 'marble', yule: 'bordofir', bordo: 'bordofir', cranberry: 'frostmorn', chimes: 'yulefir', feast: 'yulefir', yulebordo: 'yulefir' };
+
 /** Палитра по настройкам: своя, если выбрана и задана, иначе встроенная (по умолчанию первая). */
 export function resolvePalette(settings, palettes = PALETTES) {
   if (typeof settings.theme === 'string' && settings.theme.startsWith('u:')) {
@@ -216,5 +267,6 @@ export function resolvePalette(settings, palettes = PALETTES) {
     if (own) return { ...deriveCustom(own.colors), id: own.id, title: own.name };
   }
   if (settings.theme === 'custom' && settings.custom) return deriveCustom(settings.custom);
-  return palettes.find(p => p.id === settings.theme) ?? palettes[0];
+  const id = MOVED[settings.theme] ?? settings.theme;
+  return palettes.find(p => p.id === id) ?? palettes[0];
 }

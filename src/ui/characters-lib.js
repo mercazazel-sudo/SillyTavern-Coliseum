@@ -29,6 +29,7 @@ export async function startCharactersLib(doc, { shared }) {
           <button type="button" class="col-btn" data-act="add">Добавить</button>
           <button type="button" class="col-btn" data-act="import">Импорт</button></div>
         <div class="col-cards" data-r="cards"></div>
+        <div class="col-tboard" data-r="board" hidden></div>
       </div>
       <div data-r="editview" class="col-lib-main-in" hidden>
         <div class="col-edit-bar"><button type="button" class="col-btn" data-act="back">← К списку</button><span class="col-edit-name" data-r="editname"></span></div>
@@ -50,10 +51,20 @@ export async function startCharactersLib(doc, { shared }) {
 
   /* ───────── отрисовка ───────── */
   const renderPills = all => {
+    const trophies = !!shared.trophies?.isOn();
+    if (!trophies && state.filter === 'trophies') state.filter = 'all';
     $('pills').innerHTML = FILTERS.map(f => {
       const n = f.id === 'all' ? all.length : f.id === 'fav' ? all.filter(c => c.fav).length : all.filter(c => c.hasChat).length;
       return `<button type="button" class="col-fp${state.filter === f.id ? ' on' : ''}" data-f="${f.id}">${esc(f.title)}<small>${n}</small></button>`;
-    }).join('');
+    }).join('') + (trophies ? `<button type="button" class="col-fp${state.filter === 'trophies' ? ' on' : ''}" data-f="trophies">Трофеи</button>` : '');
+  };
+  /** Вкладка «Трофеи»: вместо поиска и карточек общая сводка. */
+  const renderBoard = () => {
+    const on = state.filter === 'trophies';
+    win.body.querySelector('.col-lib-bar').hidden = on;
+    $('cards').hidden = on;
+    $('board').hidden = !on;
+    if (on && win.isOpen) shared.trophies?.board($('board'));
   };
   const renderCards = all => {
     const q = state.query;
@@ -71,16 +82,19 @@ export async function startCharactersLib(doc, { shared }) {
     box.innerHTML = `<div class="col-me-big">${pic(me, 'col-me-pic arch')}</div>
       <h3 class="col-me-name">${esc(me.name)}</h3>
       <p class="col-me-title">${esc(me.author ? `автор: ${me.author}` : me.fav ? 'избранный' : 'персонаж')}</p>
-      ${me.tags.length ? `<div class="col-tagrow">${me.tags.slice(0, 8).map(t => `<span class="col-chip">${esc(t)}</span>`).join('')}</div>` : ''}
+      ${me.tags.length ? `<h4>Теги</h4><div class="col-tagrow">${me.tags.slice(0, 8).map(t => `<span class="col-chip">${esc(t)}</span>`).join(' ')}</div>` : ''}
       <h4>Описание</h4><div class="col-me-text">${esc(me.desc || me.note || 'Описания нет.')}</div>
-      <div class="col-btnrow col-center"><button type="button" class="col-btn col-primary" data-act="open">Открыть чат</button>
+      <div class="col-btnrow col-center col-pennants"><button type="button" class="col-btn col-primary" data-act="open">Открыть чат</button>
         <button type="button" class="col-btn" data-act="newchat">Новый чат</button>
         <button type="button" class="col-btn" data-act="edit">Править карточку</button>
-        <button type="button" class="col-btn" data-act="chats">Все чаты</button></div>`;
+        <button type="button" class="col-btn" data-act="chats">Все чаты</button></div>
+      <div class="col-trophies"></div>`;
+    // трофеи читают чаты с сервера: пока Пантеон закрыт, не тревожим его
+    if (win.isOpen) shared.trophies?.fill(box.querySelector('.col-trophies'), me.avatar);
   };
   const render = () => {
     const all = list();
-    renderPills(all); renderCards(all); renderMe(all);
+    renderPills(all); renderCards(all); renderMe(all); renderBoard();
     $('listview').hidden = state.mode !== 'list';
     $('editview').hidden = state.mode !== 'edit';
   };
@@ -121,6 +135,8 @@ export async function startCharactersLib(doc, { shared }) {
     const t = event.target;
     const pill = t.closest('[data-f]');
     if (pill) { state.filter = pill.dataset.f; render(); return; }
+    const row = t.closest('[data-trow]');
+    if (row) { state.sel = row.dataset.trow; renderMe(list()); return; }
     const card = t.closest('.col-card');
     if (card) { state.sel = card.dataset.av; render(); return; }
     const act = t.closest('[data-act]')?.dataset.act;
@@ -136,10 +152,8 @@ export async function startCharactersLib(doc, { shared }) {
         press(doc.getElementById('option_start_new_chat'));
       }
       else if (act === 'edit' && me) { await selectNative(me.index); showEditor(me.name); }
-      else if (act === 'chats' && me) {
-        await selectNative(me.index);
-        press(doc.getElementById('option_select_chat'));
-      } else if (act === 'add') { press(doc.getElementById('rm_button_create')); showEditor('Новый персонаж'); }
+      else if (act === 'chats' && me) shared.chats?.show(me.avatar);
+      else if (act === 'add') { press(doc.getElementById('rm_button_create')); showEditor('Новый персонаж'); }
       else if (act === 'import') press(doc.getElementById('character_import_button'));
     } catch (error) { report('действие в пантеоне', error); globalThis.toastr?.error?.('Не удалось выполнить действие. Подробности в консоли.', 'Колизей'); }
   });
@@ -162,6 +176,9 @@ export async function startCharactersLib(doc, { shared }) {
   if (grid) { const observer = new view.MutationObserver(rerender); observer.observe(grid, { childList: true }); undo.push(() => observer.disconnect()); }
   const onWindows = () => { if (!win.isOpen) { if (state.mode === 'edit') backToList(); } else render(); };
   shared.bus.addEventListener('windows', onWindows);
+  const onExperiments = () => render();
+  shared.bus.addEventListener('experiments', onExperiments);
+  undo.push(() => shared.bus.removeEventListener('experiments', onExperiments));
   undo.push(() => shared.bus.removeEventListener('windows', onWindows));
 
   state.sel = activeAvatar() || list()[0]?.avatar || '';

@@ -6,6 +6,12 @@
 export const stContext = () => globalThis.SillyTavern?.getContext?.();
 export const esc = text => String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
+let personasModule = null;
+export const loadPersonas = async () => { personasModule = await import('/scripts/personas.js'); };
+/** Активная маска. Родной список персон постраничный, выбранной в нём может не быть: спрашиваем модуль Таверны. */
+export const activePersonaId = doc => personasModule?.user_avatar
+  ?? doc.querySelector('#user_avatar_block .avatar-container.selected')?.dataset.avatarId ?? '';
+
 /** Первая буква имени для обложки без картинки. */
 export const initials = name => String(name ?? '?').trim().slice(0, 2).toUpperCase() || '?';
 

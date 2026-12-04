@@ -35,7 +35,12 @@ export function flatten(settings) {
 /** Записывает значение по пути в объект настроек (или удаляет, если value === undefined). */
 export function applyPath(settings, path, value) {
   const at = path.indexOf(SEP);
-  if (at < 0) { if (value === undefined) delete settings[path]; else settings[path] = clone(value); return; }
+  if (at < 0) {
+    if (value !== undefined) settings[path] = clone(value);
+    // «удалено» у самого раздела значит лишь, что исчезло прежнее пустое значение (null): заполнившийся с тех пор раздел не стираем
+    else if (!(isPlain(settings[path]) && Object.keys(settings[path]).length)) delete settings[path];
+    return;
+  }
   const key = path.slice(0, at), sub = path.slice(at + 1);
   if (value !== undefined && !isPlain(settings[key])) settings[key] = {};
   if (!isPlain(settings[key])) return;

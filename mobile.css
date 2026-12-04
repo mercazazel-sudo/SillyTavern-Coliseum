@@ -344,3 +344,30 @@ html body.col-mob.col-lv #cm-top h2 { font-size: calc(20px * var(--col-fs, 1)); 
 /* крупному тексту тесно: карточки по две, рисунок у персоны убирается */
 html body.col-mob.col-lv .cm-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html body.col-mob.col-lv .cm-me-box::after { content: none; }
+
+/* «Основные настройки»: документация, GitHub и Discord значками под списком */
+html body.col-mob .cm-extlinks { display: flex; justify-content: center; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--col-line); }
+html body.col-mob .cm-extlinks a { display: grid; place-items: center; width: 56px; height: 52px; border: 1px solid var(--col-gold); color: var(--col-gold); font-size: 24px; text-decoration: none; }
+html body.col-mob .cm-extlinks a:active { background: var(--col-tint); }
+
+/* слабовидящие: однотонный фон вместо мозаики, своего цвета и картинки (телефонные правила выше сильнее общего из style.css) */
+html body.col-mob.col-lv :is(#col-wall, #col-veil, #cm-wall, #bg1, #bg_custom) { display: none; }
+html body.col-mob.col-lv { background: var(--col-page); }
+html body.col-mob.col-lv :is(#cm-page, #cm-sheet, #sheld, #chat, #chat .mes, #form_sheld, #send_form) { background-image: none; }
+/* и читаемый шрифт: прямой, без засечек, плотнее обычного */
+html body.col-mob.col-lv, html body.col-mob.col-lv[data-col-appearance] {
+  --col-f-text: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --col-f-head: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --cm-font: var(--col-f-text); --cm-head: var(--col-f-head); --mainFontFamily: var(--col-f-text);
+  font-family: var(--col-f-text);
+}
+html body.col-mob.col-lv :is(#cm-top, #cm-page, #cm-sheet, #options) :not(i, svg, svg *) { font-family: var(--col-f-text) !important; font-style: normal !important; letter-spacing: normal !important; }
+html body.col-mob.col-lv :is(#cm-top, #cm-page, #cm-sheet, #options) { font-weight: 500; }
+html body.col-mob.col-lv :is(#chat .mes_text, #chat .name_text, #send_textarea) { font-family: var(--col-f-text) !important; font-weight: 500; }
+
+/* длинное значение в строке настроек (название палитры) переносится под подпись, а не наезжает на неё */
+html body.col-mob #cm-page .cm-line > span:not(.cm-dots) { min-width: 0; }
+html body.col-mob #cm-page .cm-line > small { flex: 0 1 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+html body.col-mob.col-lv #cm-page .cm-line { flex-wrap: wrap; }
+html body.col-mob.col-lv #cm-page .cm-line > span:not(.cm-dots) { flex: 1 1 60%; }
+html body.col-mob.col-lv #cm-page .cm-line > small { order: 3; flex: 1 0 100%; text-align: left; }

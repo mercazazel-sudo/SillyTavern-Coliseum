@@ -9,6 +9,8 @@
 /* локальные шрифты: Cormorant Garamond, Forum, Playfair Display (файлы лежат в assets/fonts) */
 @import url('./fonts.css');
 @import url('./themes/camelot.css');
+@import url('./themes/newyear.css');
+@import url('./themes/trophies.css');
 @import url('./mobile-pt.css');
 @import url('./mobile.css');
 
@@ -190,18 +192,18 @@ body:not(.col-on) #col-side, body:not(.col-on) #col-side-toggle, body:not(.col-o
 }
 .col-nav a svg { width: 22px; height: 22px; flex: none; opacity: .8; transition: transform .3s ease, color .25s, filter .3s; }
 .col-nav a span small { display: block; font: 400 calc(13px * var(--col-fs, 1)) var(--col-f-text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--col-ink2); opacity: .75; margin-top: -4px; }
-.col-nav a:hover { color: var(--col-ink); background: color-mix(in srgb, var(--col-gold) 9%, transparent); border-left-color: var(--col-gold); }
+.col-nav a:hover { color: var(--col-ink); background: color-mix(in srgb, var(--col-glow, var(--col-gold)) 9%, transparent); border-left-color: var(--col-glow, var(--col-gold)); }
 .col-nav a.on { color: var(--col-ink); border-left-color: var(--col-gold); background: color-mix(in srgb, var(--col-gold) 16%, var(--col-side)); }
-.col-nav a.on svg, .col-nav a:hover svg { color: var(--col-gold); opacity: 1; }
+.col-nav a.on svg, .col-nav a:hover svg { color: var(--col-glow, var(--col-gold)); opacity: 1; }
 /* золотые переливы при наведении */
 .col-nav a::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
-  background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--col-gold2) 22%, transparent) 44%, color-mix(in srgb, var(--col-gold2) 55%, transparent) 50%, color-mix(in srgb, var(--col-gold2) 22%, transparent) 56%, transparent 68%);
+  background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 22%, transparent) 44%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 55%, transparent) 50%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 22%, transparent) 56%, transparent 68%);
 }
 .col-nav a:hover::after { animation: col-sheen 1.05s ease-out; }
-.col-nav a:hover svg { transform: scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-gold2) 65%, transparent)); }
+.col-nav a:hover svg { transform: scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 65%, transparent)); }
 .col-nav a:hover > span {
-  background: linear-gradient(90deg, var(--col-ink) 0%, var(--col-ink) 20%, var(--col-gold2) 38%, #fff6d8 50%, var(--col-gold2) 62%, var(--col-ink) 80%, var(--col-ink) 100%) 0 0 / 250% 100%;
+  background: linear-gradient(90deg, var(--col-ink) 0%, var(--col-ink) 20%, var(--col-glow, var(--col-gold2)) 38%, var(--col-glow-hi, #fff6d8) 50%, var(--col-glow, var(--col-gold2)) 62%, var(--col-ink) 80%, var(--col-ink) 100%) 0 0 / 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: col-shimmer 2.4s linear infinite;
 }
 .col-nav a:hover > span small { color: transparent; opacity: 1; }
@@ -209,7 +211,7 @@ body:not(.col-on) #col-side, body:not(.col-on) #col-side-toggle, body:not(.col-o
 @keyframes col-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .col-nav a:hover::after { animation: none; }
-  .col-nav a:hover > span { animation: none; background: none; color: var(--col-gold); }
+  .col-nav a:hover > span { animation: none; background: none; color: var(--col-glow, var(--col-gold)); }
   .col-nav a:hover > span small { color: var(--col-ink2); }
   .col-nav a:hover svg { transform: none; }
 }
@@ -732,9 +734,9 @@ textarea.col-input { font-style: normal; line-height: 1.5; resize: vertical; min
 .col-hand-it:hover { color: var(--col-ink); background: color-mix(in srgb, var(--col-gold) 9%, transparent); border-left-color: var(--col-gold); }
 .col-hand-it.on { color: var(--col-ink); }
 .col-hand-ext i { width: 22px; font-size: calc(16px * var(--col-fs, 1)); text-align: center; flex: none; opacity: .85; transition: color .2s, filter .25s; }
-.col-hand-ext:hover i { color: var(--col-gold); opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--col-gold2) 60%, transparent)); }
+.col-hand-ext:hover i { color: var(--col-glow, var(--col-gold)); opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 60%, transparent)); }
 .col-pdot { display: block; width: 11px; height: 11px; flex: none; margin: 0 5px; border: 1.5px solid var(--col-gold); border-radius: 1px; transform: rotate(45deg); transition: background .2s, box-shadow .25s; }
-.col-hand-preset.on .col-pdot, .col-pdot.on { background: var(--col-gold); box-shadow: 0 0 7px color-mix(in srgb, var(--col-gold2) 70%, transparent); }
+.col-hand-preset.on .col-pdot, .col-pdot.on { background: var(--col-gold); box-shadow: 0 0 7px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 70%, transparent); }
 .col-hand-sep { height: 1px; margin: 6px 22px; background: linear-gradient(90deg, transparent, var(--col-line), transparent); }
 .col-hand-empty { padding: 6px 22px 8px; font-style: italic; font-size: calc(16px * var(--col-fs, 1)); color: var(--col-faint); }
 .col-hand-ed { position: absolute; inset: 0; box-sizing: border-box; padding: 22px 30px; overflow: auto; scrollbar-width: thin; }
@@ -765,7 +767,19 @@ textarea.col-input { font-style: normal; line-height: 1.5; resize: vertical; min
 .col-card-pic.arch { border-radius: 50px 50px 3px 3px; width: 96px; height: 124px; }
 .col-card-pic.arch img { border-radius: 44px 44px 1px 1px; }
 .col-card small.fav { color: var(--col-gold); }
-.col-tagrow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+.col-tagrow { margin: 0 0 6px; padding: 12px 14px; border: 1px solid var(--col-gold); box-shadow: inset 0 0 0 4px var(--col-card), inset 0 0 0 5px var(--col-line); text-align: center; line-height: 1.7; }
+.col-tagrow .col-chip { display: inline; padding: 0; white-space: nowrap; background: none; border: 0; border-radius: 0; color: var(--col-ink2); }
+.col-tagrow .col-chip:not(:last-child)::after { content: '·'; margin: 0 9px; color: var(--col-gold); font-style: normal; }
+
+/* ───────── кнопки под описанием персонажа на ПК: вымпелы с золотым кантом (в режиме для слабовидящих обычные) ───────── */
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants > .col-btn.col-btn { position: relative; isolation: isolate; min-width: 0; min-height: 46px; padding: 6px 8px; white-space: normal; line-height: 1.15; text-align: center; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--col-gold) !important; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants > .col-btn.col-btn::before { content: ''; position: absolute; inset: 1.5px; z-index: -1; background: linear-gradient(var(--col-tint), var(--col-tint)), var(--col-card); clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%); }
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants > .col-btn.col-btn.col-primary { color: var(--col-accent-ink); }
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants > .col-btn.col-btn.col-primary::before { background: var(--col-accent); }
+/* кант толще при наведении и с клавиатуры: обычную обводку срезал бы скос */
+html body:not(.col-lv) .col-win .col-btnrow.col-pennants > .col-btn.col-btn:is(:hover, :focus-visible)::before { inset: 3px; }
 .col-me-text { text-align: left; max-height: 190px; overflow: auto; padding: 10px 12px; font-size: calc(17px * var(--col-fs, 1)); line-height: 1.5; color: var(--col-ink2); background: var(--col-page); border: 1px solid var(--col-line); border-radius: 3px; white-space: pre-wrap; scrollbar-width: thin; }
 .col-edit-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; flex: none; }
 .col-edit-name { font: 400 calc(24px * var(--col-fs, 1)) var(--col-f-head); color: var(--col-ink); }
@@ -861,7 +875,7 @@ body.col-on #options_button.col-menubtn:hover, body.col-on #extensionsMenuButton
 body.col-on #options_button.col-menubtn { font-size: 0; position: relative; }
 body.col-on #options_button.col-menubtn::before { content: ""; position: absolute; inset: 9px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14M6.500 6h11M8 6v12M12 6v12M16 6v12M6.500 18h11M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14M6.500 6h11M8 6v12M12 6v12M16 6v12M6.500 18h11M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat; }
 #col-persona .col-mask { width: 40px; height: 47px; }
-#col-persona:hover .col-pimg, #col-persona:hover .col-mask { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-gold2) 70%, transparent)); }
+#col-persona:hover .col-pimg, #col-persona:hover .col-mask { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 70%, transparent)); }
 /* ───────── Мастерская: обновления расширений ───────── */
 .col-side-it.hot { color: var(--col-gold2); }
 .col-side-it.hot small { color: var(--col-gold2); font-weight: 700; }
@@ -908,7 +922,7 @@ body.col-on #options_button.col-menubtn, body.col-on #extensionsMenuButton { wid
 #col-persona .col-pimg { display: block; width: 36px; height: 46px; border-radius: 50%; border: 2px solid var(--col-gold); background: var(--col-tint) center top / cover; box-shadow: 0 0 0 2px var(--col-card), 0 0 0 3px color-mix(in srgb, var(--col-gold) 55%, transparent); }
 /* поле: вросло в табличку, снизу тонкая золотая черта; ширина растёт по тексту, минимум две строки */
 body.col-on #send_textarea { font: normal calc(19px * var(--col-fs, 1))/1.5 var(--col-f-text); color: var(--col-ink); background: color-mix(in srgb, var(--col-page) 90%, transparent); border: 0; border-radius: 2px 2px 0 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--col-gold) 14%, transparent); padding: 12px 18px 12px; min-height: 84px; border-bottom: 1px solid color-mix(in srgb, var(--col-gold) 60%, transparent); }
-body.col-on #send_textarea:focus { outline: none; border-color: var(--col-gold); border-bottom-color: var(--col-gold2); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--col-gold) 14%, transparent), 0 1px 0 var(--col-gold2); }
+body.col-on #send_textarea:focus { outline: none; border-color: var(--col-gold); border-bottom-color: var(--col-glow, var(--col-gold2)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--col-gold) 14%, transparent), 0 1px 0 var(--col-glow, var(--col-gold2)); }
 /* ушки стоят по центру поля, а не липнут к верху */
 
 
@@ -1042,7 +1056,7 @@ body.col-on #options #extensionsMenu.col-menu-ext:not(:has(div[id]:not(.extensio
 .col-ds-t:focus { outline: none; border-bottom-color: var(--col-gold); }
 .col-ds-ctl { display: inline-flex; gap: 2px; }
 .col-ds-ctl button { width: 24px; height: 24px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--col-faint); cursor: pointer; font-size: calc(12px * var(--col-fs, 1)); }
-.col-ds-ctl button:hover:not(:disabled) { color: var(--col-gold2); }
+.col-ds-ctl button:hover:not(:disabled) { color: var(--col-glow, var(--col-gold2)); }
 .col-ds-ctl button:disabled { opacity: .3; cursor: default; }
 .col-ds-ctl [data-ds-del] { font-size: calc(18px * var(--col-fs, 1)); }
 .col-ds-ctl [data-ds-del]:hover { color: var(--col-warn); }
@@ -1105,7 +1119,7 @@ body.col-on #options #extensionsMenu.col-menu-ext:not(:has(div[id]:not(.extensio
 .col-masks .col-dx-x:focus { border-color: var(--col-gold); outline: none; }
 .col-dx-ctl { display: flex; gap: 12px; margin-top: 6px; }
 .col-dx-ctl button { padding: 0; border: 0; background: none; box-shadow: none; color: var(--col-faint); font: italic calc(15px * var(--col-fs, 1)) var(--col-f-text); cursor: pointer; }
-.col-dx-ctl button:hover:not(:disabled) { color: var(--col-gold2); }
+.col-dx-ctl button:hover:not(:disabled) { color: var(--col-glow, var(--col-gold2)); }
 .col-dx-ctl button:disabled { opacity: .35; cursor: default; }
 .col-dx-ctl .danger { margin-left: auto; }
 .col-dx-ctl .danger:hover { color: var(--col-warn); }
@@ -1177,7 +1191,7 @@ body.col-on #options #extensionsMenu.col-menu-ext:not(:has(div[id]:not(.extensio
 .col-dx-idea { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 12px 16px; text-align: left; cursor: pointer; color: var(--col-ink);
   background: linear-gradient(100deg, color-mix(in srgb, var(--col-gold) 26%, var(--col-card)), var(--col-card) 70%); border: 1px solid var(--col-gold); border-radius: 2px;
   box-shadow: inset 0 0 0 3px var(--col-card), inset 0 0 0 4px color-mix(in srgb, var(--col-gold) 50%, transparent); transition: transform .15s, border-color .2s; }
-.col-dx-idea:hover { transform: translateY(-1px); border-color: var(--col-gold2); }
+.col-dx-idea:hover { transform: translateY(-1px); border-color: var(--col-glow, var(--col-gold2)); }
 .col-dx-ideai { flex: none; width: 36px; height: 36px; display: grid; place-items: center; font-size: calc(20px * var(--col-fs, 1)); color: var(--col-gold2); border: 1px solid var(--col-gold); border-radius: 50%; }
 .col-dx-idea > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .col-dx-idea b { font: 400 calc(19px * var(--col-fs, 1)) var(--col-f-head); }
@@ -1258,22 +1272,22 @@ body.col-on #options #extensionsMenu.col-menu-ext:not(:has(div[id]:not(.extensio
 
 /* ───────── золотой блик при наведении: как в левой колонне, на кнопках, вкладках и карточках ───────── */
 :is(.col-btn:not(.col-gen), .col-vtabs button, .col-pcard, .col-card, .col-hcard, .col-dx-mode, .col-wscard, .col-ask-opt):hover {
-  background-image: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--col-gold2) 22%, transparent) 44%, color-mix(in srgb, var(--col-gold2) 50%, transparent) 50%, color-mix(in srgb, var(--col-gold2) 22%, transparent) 56%, transparent 62%);
+  background-image: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 22%, transparent) 44%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 50%, transparent) 50%, color-mix(in srgb, var(--col-glow, var(--col-gold2)) 22%, transparent) 56%, transparent 62%);
   background-size: 250% 100%; background-repeat: no-repeat; background-position: 100% 0;
   animation: col-sheenbg 1.05s ease-out;
 }
 @keyframes col-sheenbg { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 /* значок вкладки оживает, как в колонне */
 .col-vtabs button svg { width: 22px; height: 22px; flex: none; opacity: .8; transition: transform .3s ease, color .25s, filter .3s; }
-.col-vtabs button:hover svg { transform: scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-gold2) 65%, transparent)); }
+.col-vtabs button:hover svg { transform: scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 65%, transparent)); }
 /* имя на карточке переливается */
 .col-card:hover b, .col-hcard:hover h4 {
-  background: linear-gradient(90deg, var(--col-ink) 0%, var(--col-ink) 20%, var(--col-gold2) 38%, #fff6d8 50%, var(--col-gold2) 62%, var(--col-ink) 80%, var(--col-ink) 100%) 0 0 / 250% 100%;
+  background: linear-gradient(90deg, var(--col-ink) 0%, var(--col-ink) 20%, var(--col-glow, var(--col-gold2)) 38%, var(--col-glow-hi, #fff6d8) 50%, var(--col-glow, var(--col-gold2)) 62%, var(--col-ink) 80%, var(--col-ink) 100%) 0 0 / 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: col-shimmer 2.4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.col-btn, .col-vtabs button, .col-pcard, .col-card, .col-hcard, .col-dx-mode, .col-wscard, .col-ask-opt, .col-tab):hover { animation: none; background-image: none; }
-  .col-card:hover b, .col-hcard:hover h4 { animation: none; background: none; color: var(--col-gold); }
+  .col-card:hover b, .col-hcard:hover h4 { animation: none; background: none; color: var(--col-glow, var(--col-gold)); }
   .col-vtabs button:hover svg { transform: none; }
 }
 
@@ -1305,7 +1319,7 @@ body.col-on #options #extensionsMenu.col-menu-ext:not(:has(div[id]:not(.extensio
 .col-side-it .col-side-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .col-side-add { display: none; font: 400 calc(17px * var(--col-fs, 1))/1 var(--col-f-text); font-style: normal; color: var(--col-faint); padding: 0 4px; border-radius: 3px; }
 .col-side-it:hover .col-side-add, .col-side-it.on .col-side-add { display: inline; }
-.col-side-add:hover { color: var(--col-gold2); background: color-mix(in srgb, var(--col-gold) 18%, transparent); }
+.col-side-add:hover { color: var(--col-glow, var(--col-gold2)); background: color-mix(in srgb, var(--col-gold) 18%, transparent); }
 
 /* ───────── ушки поля ввода: растягиваются на всю высоту поля, линия одной толщины ───────── */
 
@@ -1347,7 +1361,7 @@ body.col-on #completion_prompt_manager_popup.col-pm-docked h3 { font: 400 calc(2
 .col-seam { position: fixed; width: 22px; height: 40px; display: grid; place-items: center; box-sizing: border-box; padding: 0; color: var(--col-gold); cursor: col-resize; touch-action: none; user-select: none;
   background: var(--col-card); border: 1px solid var(--col-gold); border-radius: 11px; box-shadow: 0 4px 12px -4px var(--col-shadow); transition: background .15s, color .15s, transform .15s; }
 .col-seam[hidden] { display: none; }
-.col-seam:hover, .col-seam.col-seam-drag { background: color-mix(in srgb, var(--col-gold) 22%, var(--col-card)); color: var(--col-gold2); transform: scaleX(1.12); }
+.col-seam:hover, .col-seam.col-seam-drag { background: color-mix(in srgb, var(--col-gold) 22%, var(--col-card)); color: var(--col-glow, var(--col-gold2)); transform: scaleX(1.12); }
 .col-seam svg { display: block; pointer-events: none; }
 body.col-seam-active { cursor: col-resize; user-select: none; }
 body.col-seam-active iframe { pointer-events: none; }
@@ -1379,13 +1393,17 @@ body.col-on #col-persona { width: 48px; height: 48px; }
 
 /* ---------- настройка миниатюры маски (кружок у поля ввода) ---------- */
 .col-thumb-open { margin-top: 10px; }
-.col-thumb { display: flex; gap: 18px; align-items: center; margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--col-line); background: color-mix(in srgb, var(--col-card) 93%, transparent); }
+.col-thumb { display: flex; flex-direction: column; gap: 14px; align-items: center; margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--col-line); background: color-mix(in srgb, var(--col-card) 93%, transparent); }
 .col-thumb[hidden] { display: none; }
 .col-thumb-prev { flex: none; width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--col-gold); box-shadow: 0 0 0 2px var(--col-card); background-color: var(--col-tint); }
-.col-thumb-ctl { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.col-thumb-row { display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 10px; font-size: .92em; color: var(--col-ink2); }
-.col-thumb-row input[type="range"] { width: 100%; accent-color: var(--col-gold); }
+.col-thumb-ctl { align-self: stretch; min-width: 0; display: grid; gap: 10px; }
+.col-thumb-row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; font-size: .92em; color: var(--col-ink2); }
 .col-thumb-row output { text-align: right; color: var(--col-ink); font-variant-numeric: tabular-nums; }
+/* ползунок на своей строке во всю ширину: в одном ряду с подписью дорожка схлопывалась в точку */
+.col-thumb-row input[type="range"] { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; padding: 0; cursor: pointer; touch-action: none; background: linear-gradient(var(--col-line), var(--col-line)) center / 100% 4px no-repeat; border: 0; box-shadow: none; }
+.col-thumb-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border: 2px solid var(--col-card); border-radius: 50%; background: var(--col-gold); box-shadow: none; cursor: grab; }
+.col-thumb-row input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--col-card); border-radius: 50%; background: var(--col-gold); box-shadow: none; cursor: grab; }
+.col-thumb-row input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 
 /* ---------- Скрипторий: в ряду четыре книги (на узком окне меньше, но не шире четырёх) ---------- */
 .col-lore .col-books { grid-template-columns: repeat(auto-fill, minmax(max(140px, calc((100% - 54px) / 4)), 1fr)); gap: 28px 18px; }
@@ -1407,7 +1425,7 @@ body.col-on:not([data-col-appearance="camelot"]) .col-scrollbox { display: grid;
 .col-scroll .sd, .col-scroll .sk { fill: none; stroke: var(--col-gold2); stroke-width: 1; stroke-linecap: round; opacity: .85; }
 .col-scroll .sw { fill: var(--col-accent); stroke: var(--col-gold2); stroke-width: .9; }
 .col-scroll .sh { fill: rgba(255, 255, 255, .18); stroke: none; }
-body.col-on #options_button.col-menubtn:hover .col-scrollbox { transform: translateY(-2px) rotate(-3deg); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--col-gold2) 60%, transparent)); }
+body.col-on #options_button.col-menubtn:hover .col-scrollbox { transform: translateY(-2px) rotate(-3deg); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 60%, transparent)); }
 
 /* пункт меню «Закрепить маску за чатом»: значок маска с замком, размером как родные значки меню */
 #options #col_option_lock_persona .col-lockico svg { width: 100%; height: 100%; display: block; }
@@ -1493,3 +1511,88 @@ body.col-phone[data-col-appearance="camelot"] {
 }
 body.col-phone, body.col-phone input, body.col-phone textarea, body.col-phone select, body.col-phone button { font-family: var(--col-f-text); }
 body.col-phone h3, body.col-phone h4, body.col-phone .name_text { font-family: var(--col-f-head); }
+
+/* ═════════ окно «Все чаты» персонажа ═════════ */
+.col-win .col-wb:has(> .col-chl) { position: relative; padding: 0 !important; overflow: hidden; outline: 0 !important; }
+.col-chl { position: absolute; inset: 0; box-sizing: border-box; padding: 18px 24px; display: flex; flex-direction: column; min-height: 0; }
+.col-chl-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 8px 14px; flex: none; background: var(--col-card); border: 1px solid var(--col-gold); }
+.col-chl-head .col-lib-title { margin: 0; padding: 0; color: var(--col-ink); overflow-wrap: anywhere; }
+.col-chl-head .col-note { margin: 0; padding: 0; }
+.col-chl-ava { width: 46px; height: 56px; flex: none; overflow: hidden; border-radius: 23px 23px 2px 2px; border: 1px solid var(--col-gold); background: var(--col-tint); display: grid; place-items: center; font: 400 calc(18px * var(--col-fs, 1)) var(--col-f-head); color: var(--col-ink2); }
+.col-chl-ava img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.col-chl-list { flex: 1; min-height: 0; overflow: auto; padding-right: 6px; scrollbar-width: thin; }
+.col-chl-row { margin-bottom: 12px; background: var(--col-card); border: 1px solid var(--col-gold); }
+.col-chl-row.on { box-shadow: inset 0 0 0 2px var(--col-gold); }
+.col-chl .col-chl-main { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; height: auto; margin: 0; padding: 11px 14px 9px; border: 0; background: transparent; box-shadow: none; text-align: left; cursor: pointer; color: var(--col-ink); }
+.col-chl .col-chl-main:hover { background: color-mix(in srgb, var(--col-gold) 10%, transparent); }
+.col-chl-main b { font: 400 calc(19px * var(--col-fs, 1))/1.25 var(--col-f-head); }
+.col-chl-mark { font: italic calc(14px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-gold); margin-left: 8px; }
+.col-chl-lock { font: italic calc(14px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-gold); overflow-wrap: anywhere; }
+.col-chl-lock i { margin-right: 6px; font-size: .85em; }
+.col-chl-main span { font: calc(16px * var(--col-fs, 1))/1.35 var(--col-f-text); color: var(--col-ink2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.col-chl-main small { font: italic calc(14px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-chl .col-chl-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; border-top: 1px solid var(--col-line); }
+.col-chl .col-chl-acts .col-btn { width: 100%; justify-content: center; text-align: center; margin: 0; min-height: 34px; padding: 4px 6px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--col-ink2); font: italic calc(15px * var(--col-fs, 1)) var(--col-f-text); }
+.col-chl .col-chl-acts .col-btn + .col-btn { border-left: 1px solid var(--col-line); }
+.col-chl .col-chl-acts .col-btn:hover { background: color-mix(in srgb, var(--col-gold) 14%, transparent); color: var(--col-ink); }
+.col-chl .col-chl-acts .col-btn.col-danger:hover { color: var(--col-accent); }
+.col-chl-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.col-chl .col-chl-foot .col-btn { width: 100%; margin: 0; min-height: 40px; }
+.col-chl-busy .col-chl-list, .col-chl-busy .col-lib-bar, .col-chl-busy .col-chl-foot { pointer-events: none; opacity: .6; }
+
+/* ═════════ эксперименты: «Весы» и «Трофеи персонажа» ═════════ */
+.col-exp .col-sw { display: flex; justify-content: flex-start; margin: 10px 0 0; padding: 0; border: 0; }
+.col-exp .col-note { margin: 2px 0 0; }
+.col-sc-total { display: flex; align-items: baseline; gap: 12px; margin: 12px 0 8px; color: var(--col-ink2); }
+.col-sc-total b { font: 400 calc(34px * var(--col-fs, 1)) var(--col-f-head); color: var(--col-ink); }
+.col-sc-bar { display: flex; height: 18px; overflow: hidden; border: 1px solid var(--col-gold); background: var(--col-page); }
+.col-sc-bar i { display: block; height: 100%; }
+.col-sc-dot { align-self: center; width: 11px; height: 11px; flex: none; border: 1px solid var(--col-gold); }
+.col-sc-row { display: flex; justify-content: space-between; gap: 14px; padding: 5px 4px 5px 23px; border-bottom: 1px dotted var(--col-line); color: var(--col-ink2); }
+.col-sc-row span { overflow-wrap: anywhere; }
+.col-scales > .col-btn { margin-top: 16px; }
+.col-trophies:empty { display: none; }
+.col-trophies { margin-top: 16px; }
+.col-trophies .col-tro-head { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; color: var(--col-gold2); }
+.col-tro-head::before, .col-tro-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--col-gold)); }
+.col-tro-head::after { transform: scaleX(-1); }
+.col-tro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.col-tro-tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; padding: 8px 3px 6px; border: 1px solid color-mix(in srgb, var(--col-gold) 45%, transparent); background: linear-gradient(color-mix(in srgb, var(--col-gold) 12%, transparent), transparent 75%); }
+.col-tro-tile i { font-size: calc(13px * var(--col-fs, 1)); color: var(--col-gold2); }
+.col-tro-tile b { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 1.9em; font: 400 calc(18px * var(--col-fs, 1))/1 var(--col-f-head); color: var(--col-gold2); overflow-wrap: anywhere; }
+.col-trophies .col-tro-tile small { font-size: calc(10px * var(--col-fs, 1)); line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--col-ink2); }
+.col-tro-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; margin: 0; padding: 0; list-style: none; }
+.col-tro-coin { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.col-tro-coin span { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: conic-gradient(var(--col-gold) calc(var(--p) * 1%), color-mix(in srgb, var(--col-faint) 28%, transparent) 0); }
+.col-tro-coin span::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--col-card); }
+.col-tro-coin span i { position: relative; font-size: 17px; color: var(--col-faint); }
+.col-tro-coin small { font-style: italic; font-size: calc(12px * var(--col-fs, 1)); line-height: 1.15; color: var(--col-faint); overflow-wrap: anywhere; }
+.col-tro-coin.done span { background: radial-gradient(circle at 38% 32%, var(--col-glow-hi, #fff6d8), var(--col-gold2) 45%, var(--col-gold)); box-shadow: 0 0 0 2px var(--col-card), 0 0 0 3px var(--col-gold), 0 0 14px color-mix(in srgb, var(--col-glow, var(--col-gold2)) 55%, transparent); }
+.col-tro-coin.done span::before { content: none; }
+.col-tro-coin.done span i { color: color-mix(in srgb, var(--col-gold) 28%, #000); }
+.col-tro-coin.done small { color: var(--col-ink); }
+.col-tro-next { margin: 12px 0 4px; font-style: italic; color: var(--col-ink2); }
+.col-tro-next:empty { display: none; }
+/* на светлых палитрах золото по кремовому не читается: цифры и заголовки чернилами */
+body:not(.col-dark) .col-trophies .col-tro-head, body:not(.col-dark) .col-tro-tile b { color: var(--col-ink); }
+body:not(.col-dark) .col-tro-tile i { color: var(--col-gold); }
+
+/* ───────── «Особенности зрения» во вкладке «Палитра» ───────── */
+.col-vision { margin-top: 22px; padding: 12px 16px; border: 1px solid var(--col-gold); background: var(--col-card); }
+.col-vision > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font: 400 calc(21px * var(--col-fs, 1)) var(--col-f-head); color: var(--col-ink); }
+.col-vision > summary::-webkit-details-marker { display: none; }
+.col-vision > summary::after { content: "▾"; color: var(--col-gold); }
+.col-vision[open] > summary::after { content: "▴"; }
+.col-vision h4 { margin: 16px 0 4px; padding-top: 14px; border-top: 1px solid var(--col-line); color: var(--col-gold); }
+.col-vision .col-note { margin: 0 0 10px; }
+.col-vis-two, .col-vis-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.col-vis-modes { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
+.col-vision .col-vis-pal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; }
+.col-vision .col-vis-pal b { font-weight: 400; }
+.col-vision .col-vis-dots { display: flex; gap: 5px; }
+.col-vision .col-vis-pal .col-vis-dots i { display: block; width: 18px; height: 18px; margin: 0; border: 1px solid var(--col-line); border-radius: 50%; }
+.col-vision .col-lvtone { margin: 0; padding: 9px 8px; cursor: pointer; border: 1px solid var(--col-line); border-radius: 0; background: var(--col-card); color: var(--col-ink); font: italic calc(17px * var(--col-fs, 1)) var(--col-f-text); }
+.col-vision .col-lvtone.on { border-color: var(--col-gold); background: var(--col-accent); color: var(--col-accent-ink, #fff); }
+.col-vision .col-sw { display: flex; justify-content: flex-start; margin: 0 0 10px; padding: 0; border: 0; }
+.col-vision .col-info { margin-top: 16px; }

@@ -13,6 +13,7 @@ export const DOCK_ID = 'col-dock';
 
 const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const TAB_ICONS = {
+  tree: '<path d="M12 2.5L7.5 9H10l-4 5.5h2.8L4.5 19.5h15l-4.3-5H18L14 9h2.5zM12 19.5V22"/>',
   ai: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   api: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
   format: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
@@ -27,7 +28,7 @@ const TAB_ICONS = {
 
 /** Окна. role: lib — камень (библиотеки), pop — свиток (настройки и редакторы). */
 /** Внешние ссылки (адреса взяты из родного приветствия Таверны). */
-const LINKS = [
+export const LINKS = [
   { title: 'Документация', icon: 'doc', href: 'https://docs.sillytavern.app/' },
   { title: 'GitHub', icon: 'git', fa: 'fa-github', href: 'https://github.com/SillyTavern/SillyTavern' },
   { title: 'Discord', icon: 'chat', fa: 'fa-discord', href: 'https://discord.gg/sillytavern' },
@@ -50,8 +51,10 @@ export const SECTIONS = [
   { id: 'loreedit', title: 'Свиток лорбука', role: 'pop', w: 1040, h: 680, custom: true },
   { id: 'chatlore', title: 'Лорбуки чата', role: 'pop', w: 760, h: 620, custom: true },
   { id: 'trace', title: 'Что сработало из лорбуков', role: 'pop', w: 860, h: 700, custom: true },
+  { id: 'scales', title: 'Весы', role: 'pop', w: 720, h: 700, custom: true },
   { id: 'wiset', title: 'Настройки активации лорбуков', role: 'pop', w: 820, h: 640, content: 'wiActivationSettings' },
   { id: 'archive', title: 'Архив · чаты', role: 'lib', w: 1100, h: 700, custom: true },
+  { id: 'chats', title: 'Все чаты', role: 'lib', w: 900, h: 700, custom: true },
   { id: 'hand', title: 'Под рукой', role: 'pop', w: 760, h: 700, custom: true },
   { id: 'ext', title: 'Мастерская · расширения', role: 'lib', w: 1120, h: 700, drawer: 'extensions-settings-button', custom: true },
 ];

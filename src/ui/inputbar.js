@@ -5,7 +5,7 @@
  * потому что у соседей в панели свои порядки (order), и без контейнера ушки уезжали бы в начало строки.
  */
 import { report } from '../core/guard.js';
-import { esc, maskSvg } from './kit.js';
+import { activePersonaId, esc, loadPersonas, maskSvg } from './kit.js';
 import { thumbStyle } from '../core/thumbs.js';
 import { KEY } from '../core/settings.js';
 
@@ -95,7 +95,7 @@ export function startInputBar(doc, { shared } = {}) {
     persona.type = 'button'; persona.id = 'col-persona'; persona.title = 'Активная маска: нажми, чтобы сменить';
     left.append(persona);
     undo.push(() => persona.remove());
-    const activeId = () => doc.querySelector('#user_avatar_block .avatar-container.selected')?.dataset.avatarId ?? '';
+    const activeId = () => activePersonaId(doc);
     const paint = () => {
       try {
         const c = ctx(), id = activeId();
@@ -110,6 +110,7 @@ export function startInputBar(doc, { shared } = {}) {
     persona.addEventListener('click', () => shared?.windows?.open('masks'));
     if (shared) { shared.paintPersona = paint; undo.push(() => { if (shared.paintPersona === paint) delete shared.paintPersona; }); }
     paint();
+    loadPersonas().then(paint).catch(error => report('кнопка маски: модуль персон', error));
     const types = ctx().eventTypes ?? {};
     for (const name of ['PERSONA_CHANGED', 'PERSONA_UPDATED', 'PERSONA_DELETED', 'SETTINGS_UPDATED', 'CHAT_CHANGED', 'APP_READY']) {
       const type = types[name];

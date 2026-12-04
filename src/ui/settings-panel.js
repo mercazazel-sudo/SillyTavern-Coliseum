@@ -8,6 +8,7 @@ import { WINDOW_STYLES } from '../core/settings.js';
 import { report } from '../core/guard.js';
 import { ask, esc as escapeHtml } from './kit.js';
 import { THEME_PREVIEWS } from './theme-previews.js';
+import { NY_PALETTES, PARTS } from './newyear.js';
 
 const COLOR_TITLES = {
   side: 'Колонна (боковая панель)',
@@ -19,6 +20,10 @@ const WS_CARDS = [
   { id: 'portico', title: 'Везде портик', hint: 'двойная золотая рамка', preview: '<i class="col-m-home"></i>' },
   { id: 'stone', title: 'Везде камень', hint: 'плиты с фаской', preview: '<i class="col-m-lib"></i>' },
   { id: 'scroll', title: 'Везде свиток', hint: 'бумага с валиками', preview: '<i class="col-m-pop"></i>' },
+];
+const EXPERIMENTS = [
+  { id: 'scales', title: 'Весы', hint: 'Из чего собран последний запрос. Открываются из меню у поля ввода.' },
+  { id: 'trophies', title: 'Трофеи персонажа', hint: 'Счёт чатов и сообщений под описанием персонажа и общая сводка во вкладке «Трофеи» среди персонажей.' },
 ];
 const SLIDERS = [
   { key: 'bgCell', label: 'Размер тессеры', min: 4, max: 16, unit: ' px', only: 'imgmosaic' },
@@ -35,9 +40,10 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
   const bus = shared.bus;
   const appearancePane = shared.hubTab('col-appearance', 'Темы', 'themes');
   const palPane = shared.hubTab('col-pal', 'Палитра', 'theme');
+  const holPane = shared.hubTab('col-holiday', 'Праздник', 'tree');
   undo.push(() => {
-    appearancePane.remove(); palPane.remove();
-    doc.querySelectorAll('.col-vtabs [data-tab="col-appearance"], .col-vtabs [data-tab="col-pal"]').forEach(el => el.remove());
+    appearancePane.remove(); palPane.remove(); holPane.remove();
+    doc.querySelectorAll('.col-vtabs [data-tab="col-appearance"], .col-vtabs [data-tab="col-pal"], .col-vtabs [data-tab="col-holiday"]').forEach(el => el.remove());
   });
 
   appearancePane.classList.add('col-set');
@@ -47,16 +53,49 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
       <div class="col-appearance-cards">${profiles.map(profile => `<button type="button" class="col-appearance-card${profile.id === settings.appearance ? ' on' : ''}" data-appearance="${profile.id}"><i class="col-appearance-preview col-appearance-preview-${profile.id}">${THEME_PREVIEWS[profile.id] ?? ''}</i><b>${escapeHtml(profile.title)}</b><small>${escapeHtml(profile.description)}</small></button>`).join('')}</div>
       <h4>Картинки</h4>
       <label class="col-frow col-sharp"><input type="checkbox" data-sharp${settings.sharpImages ? ' checked' : ''}><span>Чёткие аватарки и фоны</span></label>
-      <p class="col-note">Таверна показывает аватарки, маски и фоны сжатыми копиями, из-за этого они бывают размытыми. Параметр подставляет оригиналы. Файлы не меняются, выключается так же, без перезагрузки. Страница с очень большим числом персонажей может грузиться дольше.</p>`;
+      <p class="col-note">Таверна показывает аватарки, маски и фоны сжатыми копиями, из-за этого они бывают размытыми. Параметр подставляет оригиналы. Файлы не меняются, выключается так же, без перезагрузки. Страница с очень большим числом персонажей может грузиться дольше.</p>
+      <h4>Эксперименты</h4>
+      <div class="col-exp">${EXPERIMENTS.map(x => `<label class="col-sw"><input type="checkbox" data-exp="${x.id}"${settings.experiments?.[x.id] ? ' checked' : ''}><i></i><span>${x.title}</span></label><p class="col-note">${x.hint}</p>`).join('')}</div>`;
   };
   appearancePane.addEventListener('change', event => {
     const box = event.target.closest('[data-sharp]');
     if (box) shared.sharp?.set(box.checked);
+    const exp = event.target.closest('[data-exp]');
+    if (exp) { settings.experiments[exp.dataset.exp] = exp.checked; save(); bus.dispatchEvent(new Event('experiments')); }
   });
   appearancePane.addEventListener('click', event => {
     const card = event.target.closest('[data-appearance]');
     if (!card) return;
     shared.appearance.set(card.dataset.appearance);
+  });
+
+  // ───────── вкладка «Праздник» ─────────
+  holPane.classList.add('col-set', 'col-hol');
+  // строка раздела: название с пояснением слева, тумблер справа; нажимается вся строка
+  const sw = (attrs, on, title, hint) => `<label class="col-sw col-hrow"><span><b>${title}</b><small>${hint}</small></span><input type="checkbox" ${attrs}${on ? ' checked' : ''}><i></i></label>`;
+  const box = (rows, extra = '') => `<div class="col-hbox${extra}">${rows}</div>`;
+  const syncHoliday = () => {
+    const palettes = (shared.theme?.list ?? []).filter(p => NY_PALETTES.includes(p.id));
+    holPane.innerHTML = `<h3>Праздник</h3><p class="col-note">Всё новогоднее в одном месте.</p>
+      ${box(sw('data-ny', settings.newYear, 'Новогоднее настроение', 'Главный выключатель украшений.'), ' col-hmain')}
+      ${settings.newYear ? `<h4>Что украшать</h4>${box(PARTS.map(p => sw(`data-nypart="${p.key}"`, settings[p.key] !== false, p.title, p.hint)).join(''))}` : ''}
+      <h4>Снег</h4>
+      ${box(sw('data-snow="snow"', settings.snow, 'Снег', 'Идёт за окнами.') + (settings.snow ? sw('data-snow="snowTop"', settings.snowTop, 'Снег поверх интерфейса', 'Летит перед окнами и чатом. Нажатиям не мешает.') : ''))}
+      <h4>Праздничные палитры</h4>
+      <div class="col-pcards">${palettes.map(p => `<button type="button" class="col-pcard${p.id === settings.theme ? ' on' : ''}" data-hpal="${p.id}"><i style="background:${swatch(p.tokens.page, p.tokens.gold)}"></i>${escapeHtml(p.title)}</button>`).join('')}</div>`;
+  };
+  holPane.addEventListener('change', event => {
+    const ny = event.target.closest('[data-ny]');
+    if (ny) shared.newYear?.set(ny.checked);
+    const part = event.target.closest('[data-nypart]');
+    if (part) shared.newYear?.setPart(part.dataset.nypart, part.checked);
+    const snow = event.target.closest('[data-snow]');
+    if (snow) shared.snow?.set(snow.dataset.snow, snow.checked);
+    syncHoliday();
+  });
+  holPane.addEventListener('click', event => {
+    const card = event.target.closest('[data-hpal]');
+    if (card) { shared.theme.set(card.dataset.hpal); syncHoliday(); syncPal(); }
   });
 
   // ───────── вкладка «Фон»: наши настройки над родной галереей фонов Таверны ─────────
@@ -129,20 +168,35 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
     <h4>Оформление окон</h4>
     <div class="col-wscards">${WS_CARDS.map(c => `<button type="button" class="col-wscard" data-ws="${c.id}"><div class="col-msw">${c.preview}</div><b>${escapeHtml(c.title)}</b><small>${escapeHtml(c.hint)}</small></button>`).join('')}</div>`;
 
-  // ───────── режим «Для слабовидящих»: тумблер, при включении выбор «Тёмная» или «Светлая» и размер ─────────
+  // ───────── «Особенности зрения»: раскрывающийся блок внизу вкладки, как на телефоне ─────────
+  const vision = doc.createElement('details');
+  vision.className = 'col-vision';
+  vision.innerHTML = `<summary>Особенности зрения</summary>
+    <h4>Палитры</h4>
+    <p class="col-note">Для тех, кто путает цвета. Речь, мысли и повествование различаются ещё и по яркости.</p>
+    <div class="col-vis-two" data-col="clear"></div>`;
+  palPane.append(vision);
+  undo.push(() => vision.remove());
+
+  const cvdBox = doc.createElement('div');
+  cvdBox.className = 'col-cvdbox';
+  cvdBox.innerHTML = `<h4>Фильтр аватарок</h4>
+    <p class="col-note">Сдвигает неразличимые цвета на картинках в различимые. Сами файлы не меняются.</p>
+    <div class="col-vis-modes" role="radiogroup" aria-label="Фильтр аватарок">${[['off', 'Выкл.'], ['rg', 'Красно-зелёный'], ['by', 'Сине-жёлтый']].map(([id, title]) => `<button type="button" class="col-lvtone" data-cvd="${id}" role="radio">${title}</button>`).join('')}</div>
+    <div class="col-frow" data-row="cvdStrength"><label>Сила</label><span class="col-ctrl"><input type="range" min="0" max="100" data-cvd-strength><b data-cvd-val></b></span></div>`;
   const lvBox = doc.createElement('div');
   lvBox.className = 'col-lvbox';
   lvBox.innerHTML = `<h4>Режим для слабовидящих</h4>
-    <p class="col-note">Крупный текст, высокий контраст (основной текст не ниже 12:1), однотонный фон вместо мозаики, толстые рамки и яркий фокус. Выбранная палитра сохраняется и вернётся после выключения.</p>
-    <label class="col-frow col-sharp"><input type="checkbox" data-lv><span>Включить режим для слабовидящих</span></label>
+    <p class="col-note">Крупнее текст, контрастные цвета, однотонный фон, толстые рамки. Ваша палитра сохраняется.</p>
+    <label class="col-sw"><input type="checkbox" data-lv><i></i><span>Включить</span></label>
     <div data-lv-more hidden>
-      <div class="col-lvtones" role="radiogroup" aria-label="Палитра режима">
+      <div class="col-vis-two" role="radiogroup" aria-label="Палитра режима">
         <button type="button" class="col-lvtone" data-lv-tone="dark" role="radio">Тёмная</button>
         <button type="button" class="col-lvtone" data-lv-tone="light" role="radio">Светлая</button>
       </div>
       <div class="col-frow"><label>Размер</label><span class="col-ctrl"><input type="range" min="100" max="160" step="5" data-lv-scale><b data-lv-val></b></span></div>
     </div>`;
-  palPane.append(lvBox);
+  vision.append(cvdBox, lvBox);
   const syncLv = () => {
     const on = !!settings.lowVision;
     lvBox.querySelector('[data-lv]').checked = on;
@@ -162,18 +216,8 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
     const range = event.target.closest('[data-lv-scale]');
     if (range) { shared.lowVision?.setScale(Number(range.value)); lvBox.querySelector('[data-lv-val]').textContent = `${settings.lowVisionScale}%`; }
   });
-  undo.push(() => lvBox.remove());
   syncLv();
 
-  // ───────── фильтр аватарок для цветовой слепоты: два тумблера (взаимоисключающие) и ползунок силы ─────────
-  const cvdBox = doc.createElement('div');
-  cvdBox.className = 'col-cvdbox';
-  cvdBox.innerHTML = `<h4>Фильтр аватарок</h4>
-    <p class="col-note">Для людей с цветовой слепотой: цвета, которые не различаются, сдвигаются в различимые. Картинки меняются только на экране, файлы остаются прежними. Включён может быть один режим.</p>
-    <label class="col-frow col-sharp"><input type="checkbox" data-cvd="rg"><span>Красно-зелёный: протан и дейтан (самый частый)</span></label>
-    <label class="col-frow col-sharp"><input type="checkbox" data-cvd="by"><span>Сине-жёлтый: тритан</span></label>
-    <div class="col-frow" data-row="cvdStrength"><label>Сила фильтра</label><span class="col-ctrl"><input type="range" min="0" max="100" data-cvd-strength><b data-cvd-val></b></span></div>`;
-  palPane.append(cvdBox);
   const help = doc.createElement('details');
   help.className = 'col-info';
   help.innerHTML = `<summary>Справка: цветовая слепота и что для неё сделано</summary>
@@ -193,31 +237,36 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
         <li>Контраст текста у обеих палитр не ниже 6:1.</li>
         <li><b>Режим для слабовидящих:</b> крупный текст (100–160%), тёмная или светлая палитра с контрастом основного текста не ниже 12:1, однотонный фон, толстые рамки, яркий фокус при управлении с клавиатуры.</li>      </ul>
     </div>`;
-  palPane.append(help);
-  undo.push(() => help.remove());
+  vision.append(help);
   const syncCvd = () => {
-    const mode = settings.cvdMode;
-    cvdBox.querySelectorAll('[data-cvd]').forEach(box => { box.checked = box.dataset.cvd === mode; });
+    const mode = settings.cvdMode ?? 'off';
+    cvdBox.querySelectorAll('[data-cvd]').forEach(b => { const sel = b.dataset.cvd === mode; b.classList.toggle('on', sel); b.setAttribute('aria-checked', String(sel)); });
     const strength = Number.isFinite(settings.cvdStrength) ? settings.cvdStrength : 60;
     cvdBox.querySelector('[data-cvd-strength]').value = strength;
     cvdBox.querySelector('[data-cvd-val]').textContent = `${strength}%`;
     cvdBox.querySelector('[data-row="cvdStrength"]').hidden = mode === 'off';
   };
-  cvdBox.addEventListener('change', event => {
-    const box = event.target.closest('[data-cvd]');
-    if (box) { shared.cvd?.set(box.checked ? box.dataset.cvd : 'off'); syncCvd(); }
+  cvdBox.addEventListener('click', event => {
+    const button = event.target.closest('[data-cvd]');
+    if (button) { shared.cvd?.set(button.dataset.cvd); syncCvd(); }
   });
   cvdBox.addEventListener('input', event => {
     const range = event.target.closest('[data-cvd-strength]');
     if (range) { shared.cvd?.set(undefined, Number(range.value)); cvdBox.querySelector('[data-cvd-val]').textContent = `${range.value}%`; }
   });
-  undo.push(() => cvdBox.remove());
   syncCvd();
 
   const mine = palPane.querySelector('[data-col="mine"]');
   const syncPal = () => {
-    const builtIn = shared.theme.list.map(p => ({ id: p.id, title: p.title, a: p.tokens.page, b: p.tokens.gold }));
+    const builtIn = shared.theme.list.filter(p => !p.id.startsWith('clear')).map(p => ({ id: p.id, title: p.title, a: p.tokens.page, b: p.tokens.gold }));
     palPane.querySelector('[data-col="built-in"]').innerHTML = builtIn.map(c => `<button type="button" class="col-pcard" data-theme="${c.id}"><i style="background:${swatch(c.a, c.b)}"></i>${escapeHtml(c.title)}</button>`).join('');
+    // «ясные» палитры живут в блоке «Особенности зрения», карточками с тремя цветами
+    palPane.querySelector('[data-col="clear"]')?.replaceChildren(...shared.theme.list.filter(p => p.id.startsWith('clear')).map(p => {
+      const card = doc.createElement('button');
+      card.type = 'button'; card.className = 'col-pcard col-vis-pal'; card.dataset.theme = p.id;
+      card.innerHTML = `<span class="col-vis-dots">${['page', 'gold', 'accent'].map(k => `<i style="background:${p.tokens[k]}"></i>`).join('')}</span><b>${escapeHtml(p.title)}</b>`;
+      return card;
+    }));
     mine.innerHTML = settings.themes.map(t => `<div class="col-ucard"><button type="button" class="col-pcard" data-theme="${escapeHtml(t.id)}"><i style="background:${swatch(t.colors.page, t.colors.gold)}"></i>${escapeHtml(t.name)}</button>
         <span class="col-ucard-acts"><button type="button" class="col-ucard-b" data-te-edit="${escapeHtml(t.id)}" title="Изменить" aria-label="Изменить тему">✎</button><button type="button" class="col-ucard-b" data-te-del="${escapeHtml(t.id)}" title="Удалить" aria-label="Удалить тему">×</button></span></div>`).join('')
       + '<button type="button" class="col-pcard col-pnew" data-te-new><i>+</i>Создать свою тему</button>';
@@ -309,9 +358,12 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
     if (ws && WINDOW_STYLES.includes(ws.dataset.ws)) { settings.ws = ws.dataset.ws; save(); bus.dispatchEvent(new Event('ws')); syncPal(); }
   });
 
-  const onPalette = () => { if (!editor) syncPal(); };
+  const onPalette = () => { if (!editor) syncPal(); syncHoliday(); };
   const onBg = () => syncBg();
-  const onAppearance = () => { closeEditor(); syncAppearance(); syncBg(); syncPal(); };
+  const onAppearance = () => { closeEditor(); syncAppearance(); syncBg(); syncPal(); syncHoliday(); };
+  const onOpen = () => syncHoliday();   // ёлка в углу меняет те же настройки мимо этой вкладки
+  bus.addEventListener('windows', onOpen);
+  undo.push(() => bus.removeEventListener('windows', onOpen));
   bus.addEventListener('palette', onPalette);
   bus.addEventListener('bg', onBg);
   bus.addEventListener('appearance', onAppearance);
@@ -320,5 +372,6 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
   syncAppearance();
   syncBg();
   syncPal();
+  syncHoliday();
   return () => { for (const fn of undo.reverse()) { try { fn(); } catch (error) { report('откат панели настроек', error); } } };
 }

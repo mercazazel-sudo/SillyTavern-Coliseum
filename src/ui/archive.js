@@ -29,6 +29,35 @@ export function createApi(settings, save, bus) {
     },
     remove(avatar, file) { const k = keyOf(avatar, file); if (!settings.chatArchive[k]) return false; delete settings.chatArchive[k]; save(); emit(); return true; },
     count: () => Object.keys(settings.chatArchive).length,
+    /** Убирает все записи персонажа: без него архивные чаты не открываются. Файлы чатов не трогает. */
+    forgetCharacter(avatar) {
+      const keys = Object.keys(settings.chatArchive).filter(k => settings.chatArchive[k].avatar === avatar);
+      for (const k of keys) delete settings.chatArchive[k];
+      if (keys.length) { save(); emit(); }
+      return keys.length;
+    },
+    /** Персонажа переименовали (у него новое имя файла): записи переезжают вместе с ним, а не считаются сиротами. */
+    moveCharacter(from, to) {
+      const keys = Object.keys(settings.chatArchive).filter(k => settings.chatArchive[k].avatar === from);
+      for (const k of keys) { const entry = { ...settings.chatArchive[k], avatar: to }; delete settings.chatArchive[k]; settings.chatArchive[keyOf(to, entry.file)] = entry; }
+      if (keys.length) { save(); emit(); }
+    },
+    /**
+     * Убирает записи персонажей, удалённых раньше. Отсутствия в списке мало (он мог не загрузиться или устареть
+     * в этой вкладке): запись уходит, только когда сервер ответил, что файла персонажа нет (404).
+     */
+    async pruneOrphans() {
+      const ctx = live();
+      if (!ctx?.characters?.length) return 0;
+      const known = new Set(ctx.characters.map(c => c.avatar));
+      const missing = new Set(Object.values(settings.chatArchive).map(e => e.avatar).filter(a => !known.has(a)));
+      let removed = 0;
+      for (const avatar of missing) {
+        const res = await fetch('/api/characters/get', { method: 'POST', headers: ctx.getRequestHeaders(), body: JSON.stringify({ avatar_url: avatar }) });
+        if (res.status === 404) removed += this.forgetCharacter(avatar);
+      }
+      return removed;
+    },
     /** Удаляет файл чата целиком (не сообщения) после подтверждения. info: { avatar, name, file }. true, если чат удалён. */
     async deleteChat(info, shared) {
       const ctx = live();
@@ -72,6 +101,27 @@ export function createApi(settings, save, bus) {
   };
 }
 
+/**
+ * Следит за персонажами: удалённый уходит из архива со всеми чатами, переименованный забирает их с собой.
+ * Заодно убирает сирот, оставшихся с прошлых раз. Возвращает функцию отписки.
+ */
+export function watchCharacters(api) {
+  const ctx = live();
+  const types = ctx?.eventTypes ?? {};
+  const handlers = [];
+  const listen = (name, fn) => {
+    const type = types[name];
+    if (!type || !ctx.eventSource?.on) { report('архив: слежение за персонажами', new Error(`нет события ${name}`)); return; }
+    const safe = async (...args) => { try { await fn(...args); } catch (error) { report(`архив: ${name}`, error); } };
+    ctx.eventSource.on(type, safe);
+    handlers.push([type, safe]);
+  };
+  listen('CHARACTER_DELETED', data => { if (data?.character?.avatar) api.forgetCharacter(data.character.avatar); });
+  listen('CHARACTER_RENAMED', (from, to) => { if (from && to) api.moveCharacter(from, to); });
+  listen('APP_READY', () => api.pruneOrphans());   // если Таверна уже готова, событие приходит сразу
+  return () => { for (const [type, fn] of handlers) ctx.eventSource.removeListener?.(type, fn); };
+}
+
 /** Окно «Архив»: карточки по персонажам. */
 export function startArchive(doc, { settings, save, shared }) {
   const win = shared.windows?.get('archive');
@@ -81,6 +131,7 @@ export function startArchive(doc, { settings, save, shared }) {
   const api = createApi(settings, save, shared.bus);
   shared.archive = api;
   undo.push(() => { delete shared.archive; });
+  undo.push(watchCharacters(api));
 
   const root = doc.createElement('div');
   root.className = 'col-arch';

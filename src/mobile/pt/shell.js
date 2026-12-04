@@ -1,4 +1,5 @@
 /** Мобильная оболочка: шапка, главная, персонажи, нижняя панель, листы меню. */
+import { LINKS } from '../../ui/windows.js';
 import * as st from './st.js';
 import { startBackground } from './background.js';
 import { startChatMenu } from './chatmenu.js';
@@ -43,6 +44,8 @@ const TABS = {
 };
 // лорбуки и персоны живут в «Библиотеке», в меню их нет
 const MAIN_SETTINGS = ['rm_api_block', 'left-nav-panel', 'AdvancedFormatting', 'user-settings-block'];
+/** Ссылки значками: адреса общие с настольным Акрополем. */
+const linkRow = () => `<div class="cm-extlinks">${LINKS.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" aria-label="${l.title}" title="${l.title}"><i class="${l.fa ? `fa-brands ${l.fa}` : 'fa-solid fa-file-lines'}" aria-hidden="true"></i></a>`).join('')}</div>`;
 const NAV_KEY = 'cm_nav';   // где нижняя панель: bottom | top
 const AVA_SIZES = [['small', 'Маленькие'], ['big', 'Крупные'], ['huge', 'Огромные']];   // аватарки у сообщений
 const AVA_STORED = { small: '0', big: '1', huge: '2' };
@@ -188,7 +191,7 @@ export function startShell(doc, { settings, save, shared }) {
       ? `<div class="cm-list">${state.recent.map(line).join('')}</div>`
       : `<div class="cm-gallery-grid">${state.recent.map(card).join('')}</div>`;
     const archived = shared.archive.count();
-    return `${persona}<section class="cm-ghead"><div class="cm-rule">Галерея</div>
+    return `<i class="col-ny-garland" aria-hidden="true"></i>${persona}<section class="cm-ghead"><div class="cm-rule">Галерея</div>
       <div class="cm-links"><button type="button" data-act="temp">Временный чат</button><button type="button" data-act="archive">Архив${archived ? ` · ${archived}` : ''}</button><button type="button" data-act="all-chars">Все персонажи →</button></div></section>
       ${chats}`;
   };
@@ -235,6 +238,8 @@ export function startShell(doc, { settings, save, shared }) {
     return state.filter === 'fav' && !q ? '<p class="cm-empty">В избранном пусто.</p>' : none;
   };
 
+  const boardOpen = () => state.tab === 'chars' && state.filter === 'trophies' && !state.fresh && !!shared.trophies?.isOn();
+  const fillBoard = () => { const host = page.querySelector('.col-tboard'); if (host) shared.trophies?.board(host); };
   const peopleHtml = () => {
     const tabs = state.fresh ? '' : `<div class="cm-tabs" role="tablist">${Object.entries(TABS)
       .map(([key, tab]) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${state.tab === key}">${tab.label}</button>`).join('')}</div>`;
@@ -250,7 +255,9 @@ export function startShell(doc, { settings, save, shared }) {
     // при выборе для нового чата импорта нет, остаётся одно «Избранное»
     const charTools = state.tab === 'chars'
       ? `<div class="cm-tools">${state.fresh ? '' : '<label class="cm-tool">Импорт персонажей<input type="file" multiple data-import-char accept=".png,.json,.yaml,.yml,.charx,.byaf"></label>'}
-          <button type="button" class="cm-tool" data-favonly aria-pressed="${state.filter === 'fav'}">${STAR}Избранные</button></div>` : '';
+          <button type="button" class="cm-tool" data-favonly aria-pressed="${state.filter === 'fav'}">${STAR}Избранные</button>
+          ${!state.fresh && shared.trophies?.isOn() ? `<button type="button" class="cm-tool" data-trophies aria-pressed="${boardOpen()}"><i class="fa-solid fa-trophy" aria-hidden="true"></i>Трофеи</button>` : ''}</div>` : '';
+    if (boardOpen()) return `${tabs}${charTools}<div class="col-tboard"></div>`;
     return `${tabs}${state.tab === 'lore' ? folderTools : charTools}<input type="search" class="cm-search text_pole" aria-label="Поиск" placeholder="Поиск по имени" value="${esc(state.query)}">
       <div class="cm-grid">${tiles()}</div>`;
   };
@@ -260,6 +267,7 @@ export function startShell(doc, { settings, save, shared }) {
     if (state.view !== 'people') return;
     const at = page.scrollTop;
     page.innerHTML = peopleHtml();
+    fillBoard();
     page.scrollTop = at;
   };
   const loadLibrary = () => st.attempt('прочитать библиотеку', async () => {
@@ -311,7 +319,7 @@ export function startShell(doc, { settings, save, shared }) {
       const me = currentPersona();
       rows = st.personas().map(p => `<button type="button" class="cm-row" data-persona="${esc(p.id)}">${ava('persona', p.id, p.name)}<span>${esc(p.name)}</span><small>${p.id === me?.id ? 'выбрана' : ''}</small></button>`).join('');
     }
-    else if (state.sheet === 'menu-main') rows = subHead('Основные настройки') + MAIN_SETTINGS.map(id => row(`data-drawer="${id}"`, DRAWERS[id])).join('');
+    else if (state.sheet === 'menu-main') rows = subHead('Основные настройки') + MAIN_SETTINGS.map(id => row(`data-drawer="${id}"`, DRAWERS[id])).join('') + linkRow();
     else if (state.sheet === 'menu-look') {
       rows = subHead('Внешний вид')
         + row('data-act="chatmenu-setup"', 'Кнопки меню чата')
@@ -339,7 +347,7 @@ export function startShell(doc, { settings, save, shared }) {
     page.hidden = state.view === 'chat';
     page.dataset.view = state.view;
     if (state.view === 'home') page.innerHTML = homeHtml();
-    else if (state.view === 'people') page.innerHTML = peopleHtml();
+    else if (state.view === 'people') { page.innerHTML = peopleHtml(); fillBoard(); }
     else if (state.view === 'sub') { state.sub.unmount?.(); page.innerHTML = state.sub.html(); state.sub.mount?.(); }
     else page.innerHTML = '';
   };
@@ -589,6 +597,8 @@ export function startShell(doc, { settings, save, shared }) {
       if (state.fresh) characterAction('new');
       else { state.sheet = 'char'; renderSheet(); }
     }
+    else if (d.trophies !== undefined) { state.filter = state.filter === 'trophies' ? 'all' : 'trophies'; redrawPeople(); }
+    else if (d.trow) { state.charId = d.trow; state.sheet = 'char'; renderSheet(); }
     else if (d.favonly !== undefined) { state.filter = state.filter === 'fav' ? 'all' : 'fav'; redrawPeople(); }
     else if (d.star) st.attempt('изменить избранное', async () => {
       if (starring.has(d.star)) return;   // двойное касание не должно вернуть как было

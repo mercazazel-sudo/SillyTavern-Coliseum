@@ -2,7 +2,7 @@
 import { TAG, report } from './src/core/guard.js';
 import { isPhone } from './src/core/phone.js';
 import { startShell } from './src/mobile/pt/shell.js';
-import { createApi as createArchive } from './src/ui/archive.js';
+import { createApi as createArchive, watchCharacters } from './src/ui/archive.js';
 import { getSettings, saver } from './src/core/settings.js';
 import { createStore, createServerIo } from './src/core/store.js';
 import { startTheme } from './src/ui/theme.js';
@@ -25,12 +25,18 @@ import { startLoreLib } from './src/ui/lore-lib.js';
 import { startLoreEditor } from './src/ui/lore-editor.js';
 import { startPersonaLib } from './src/ui/persona-lib.js';
 import { startCharactersLib } from './src/ui/characters-lib.js';
+import { startChats } from './src/ui/chats.js';
 import { startHand } from './src/ui/hand.js';
 import { startLoreTrace } from './src/ui/lore-trace.js';
 import { startHelpers } from './src/helpers/index.js';
 import { startTabGuard } from './src/ui/tabguard.js';
 import { startCrenel } from './src/ui/crenel.js';
 import { startPromptDock } from './src/ui/promptdock.js';
+import { startScales } from './src/ui/scales.js';
+import { startTrophies } from './src/ui/trophies.js';
+import { startNewYear } from './src/ui/newyear.js';
+import { startSnow } from './src/ui/snow.js';
+import { startNyTree } from './src/ui/nytree.js';
 
 /** start(deps) может вернуть функцию отката: она снимает всё, что модуль добавил. Порядок важен: фон и панель читают тему. */
 const MODULES = [
@@ -38,13 +44,16 @@ const MODULES = [
   { name: 'чёткие картинки', start: deps => startSharp(document, deps) },
   { name: 'фильтр цветовой слепоты', start: deps => startCvd(document, deps) },
   { name: 'режим для слабовидящих', start: deps => startLowVision(document, deps) },
+  { name: 'новый год', start: deps => startNewYear(document, deps) },
   { name: 'фон', start: deps => startWall(document, deps) },
   { name: 'окна', start: deps => startWindows(document, deps) },
   { name: 'архив', start: deps => startArchive(document, deps) },
+  { name: 'все чаты', start: deps => startChats(document, deps) },
   { name: 'атриум', start: deps => startAtrium(document, deps) },
   { name: 'мастерская', defer: true, start: deps => startExtensionsLib(document, deps) },
   { name: 'александрия', defer: true, start: deps => startLoreLib(document, deps) },
   { name: 'свиток лорбука', defer: true, start: deps => startLoreEditor(document, deps) },
+  { name: 'трофеи', start: deps => startTrophies(document, deps) },
   { name: 'пантеон', start: deps => startCharactersLib(document, deps) },
   { name: 'маски', defer: true, start: deps => startPersonaLib(document, deps) },
   { name: 'панель ввода', start: deps => startInputBar(document, deps) },
@@ -55,22 +64,26 @@ const MODULES = [
   { name: 'убрать чат в архив', start: deps => startArchiveItem(document, deps) },
   { name: 'скрытые сообщения', start: () => startHiddenCount(document) },  { name: 'колонна', start: deps => startSidebar(document, deps) },
   { name: 'разбор лорбуков', defer: true, start: deps => startLoreTrace(document, deps) },
+  { name: 'весы', defer: true, start: deps => startScales(document, deps) },
   { name: 'под рукой', start: deps => startHand(document, deps) },
   { name: 'помощники', start: deps => startHelpers(document, deps) },
   { name: 'панель настроек', start: deps => startSettingsPanel(document, deps) },
   { name: 'защита вкладок', defer: true, start: deps => startTabGuard(document, deps) },
   { name: 'зубцы', start: () => startCrenel(document) },
   { name: 'редактор промптов сбоку', start: deps => startPromptDock(document, deps) },
+  { name: 'снег', start: deps => startSnow(document, deps) },
+  { name: 'ёлка', start: deps => startNyTree(document, deps) },
 ];
 
 /** Набор телефона по порядку: цвета, картинки и фон, затем оболочка, затем пункты родного меню чата. */
 // чёткие картинки и единое меню чата здесь свои, из перенесённых модулей Pocket Tavern
-const PHONE = ['тема', 'фон', 'фильтр цветовой слепоты', 'режим для слабовидящих', 'телефон', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения'];
+const PHONE = ['тема', 'фон', 'фильтр цветовой слепоты', 'режим для слабовидящих', 'новый год', 'трофеи', 'телефон', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения', 'снег', 'ёлка'];
 const PHONE_ONLY = { 'телефон': { name: 'телефон', start: deps => {
   // архив нужен Галерее и пунктам меню чата
   deps.shared.archive = createArchive(deps.settings, deps.save, deps.shared.bus);
+  const unwatch = watchCharacters(deps.shared.archive);
   const undo = startShell(document, deps);
-  return () => { undo(); delete deps.shared.archive; };
+  return () => { undo(); unwatch(); delete deps.shared.archive; };
 } } };
 
 let controller = null;

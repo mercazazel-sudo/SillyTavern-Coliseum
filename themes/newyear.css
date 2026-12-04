@@ -1,0 +1,199 @@
+/* «Новогоднее настроение» (src/ui/newyear.js вешает body.col-ny и рисует лампочки). Только украшения: нажатия сквозь них проходят.
+ * В режиме для слабовидящих (col-lv) ничего из этого нет. Картинки: assets/newyear, оригиналы в assets-source/newyear. */
+.col-ny-garland, .col-ny-dhat, .col-ny-arch { display: none; }
+
+body.col-ny:not(.col-lv) {
+  --ny-hat: url('../assets/newyear/hat.webp');
+  --ny-garland: url('../assets/newyear/garland.webp');
+  --ny-tree: url('../assets/newyear/tree.webp');
+}
+
+/* еловая арка вокруг портрета: круглая в Колизее, стрельчатая в Камелоте. Место и размер считает newyear.js */
+body.col-ny .col-ny-host { position: relative; }
+body.col-ny:not(.col-lv) .col-ny-arch { display: block; position: absolute; z-index: 4; pointer-events: none; background: url('../assets/newyear/arch-round.webp') center / 100% 100% no-repeat; }
+body.col-ny:not(.col-lv)[data-col-appearance="camelot"] .col-ny-arch { background-image: url('../assets/newyear/arch-pointed.webp'); }
+body.col-ny:not(.col-lv):not(.col-mob) .col-ny-arch { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .4)); }
+body.col-ny .col-arch-btn { z-index: 5; }   /* «⋯» и его меню поверх хвои */
+body.col-ny .col-cmenu { z-index: 6; }
+body.col-ny:not(.col-lv) .col-win .col-me-big { margin-top: 20px; }   /* верхушке с бантом нужно место */
+
+body.col-ny:not(.col-lv) .col-win .col-masks .col-ms-head, body.col-ny:not(.col-lv) .col-win.col-masks .col-ms-head { padding: 18px 0 0 14px; }
+
+/* гирлянда с лампочками: два ряда огней мигают по очереди */
+body.col-ny:not(.col-lv) .col-ny-garland { display: block; pointer-events: none; }
+.col-ny-garland > svg { display: block; overflow: visible; }
+.col-ny-a { animation: col-ny-blink 2.6s ease-in-out infinite; }
+.col-ny-b { animation: col-ny-blink 2.6s ease-in-out -1.3s infinite; }
+@keyframes col-ny-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .col-ny-a, .col-ny-b { animation: none; } }
+
+/* снежинка вместо ромба и лилии на разделителях */
+html body.col-ny.col-on:not(.col-lv):not(.col-ny-no-flakes) .col-rule i { width: 18px; height: 18px; border: 0; transform: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath transform='rotate(0 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(60 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(120 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(180 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(240 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(300 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath transform='rotate(0 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(60 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(120 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(180 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(240 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3Cpath transform='rotate(300 50 50)' d='M50 50V7M50 23L38 12M50 23L62 12M50 37L42 29M50 37L58 29'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* ───────── ПК: хвоя на колонне ───────── */
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side::after {
+  content: ''; position: absolute; left: 1px; right: 1px; top: 27px; aspect-ratio: 1000 / 202; z-index: 3; pointer-events: none;
+  background: var(--ny-garland) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .45));
+}
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 36px; }
+
+/* ёлка внизу колонны: сжимается на невысоком экране, чтобы не отбирать место у «Под рукой» */
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col-foot::before {
+  content: ''; display: block; height: clamp(0px, max(min(170px, 100vh - 640px), min(220px, 100vh - 750px)), 220px); margin-bottom: 6px; pointer-events: none;
+  background: var(--ny-tree) center bottom / contain no-repeat; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .45));
+}
+
+/* ───────── ПК: лампочки по крыше приветствия, колпак дракону ───────── */
+/* узел поднят на 40px (LIFT в newyear.js) и шириной с крышу (она на 1px шире приветствия с каждой стороны) */
+body.col-ny.col-on:not(.col-lv) #col-atrium .col-greet > .col-ny-garland { position: absolute; left: -1px; width: calc(100% + 2px); top: -40px; height: 100px; z-index: 2; }
+body.col-ny.col-on:not(.col-lv):not(.col-mob) #col-atrium .col-greet { padding-top: 38px; }   /* подпись не прячется за огнями */
+body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-dragon { z-index: 3; }
+body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-ny-dhat {
+  display: block; position: absolute; right: 70px; bottom: calc(100% + 155px); width: 50px; aspect-ratio: 360 / 276; z-index: 4; pointer-events: none;
+  background: var(--ny-hat) center / contain no-repeat; transform: rotate(8deg);
+}
+@media (max-width: 900px) {
+  body.col-ny.col-on:not(.col-lv)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-ny-dhat { right: 27px; bottom: calc(100% + 122px); width: 38px; }
+}
+
+/* ───────── телефон ───────── */
+html body.col-mob.col-ny:not(.col-lv) #cm-page .col-ny-garland { position: relative; width: 100%; align-self: stretch; flex: none; height: 56px; margin: -6px 0 4px; overflow: visible; }
+html body.col-mob.col-ny #cm-page .col-ny-garland > svg { width: 100%; height: 100%; fill: initial; stroke: none; }   /* у телефона свой размер для значков */
+/* колпак рисунку у маски (спящий дракон, в Колизее статуя): стоит в строке перед ним и не занимает места */
+html body.col-mob.col-ny:not(.col-lv) .cm-me-box::before {
+  --ny-st: min(80px, calc(100vw - 262px));   /* ширина статуи, как у .cm-me-box::after */
+  content: ''; order: 1; flex: none; align-self: flex-end; width: 24px; height: 18px; margin: 0 -36px calc(var(--ny-st) * 1.61 - 22px) 0; z-index: 2; pointer-events: none;
+  background: var(--ny-hat) center / contain no-repeat; transform: translateX(calc(var(--ny-st) * .51 - 14px)) rotate(-14deg);
+}
+html body.col-mob.col-ny:not(.col-lv)[data-col-appearance="camelot"] .cm-me-box::before { width: 36px; height: 28px; margin: 0 -48px 14px 0; transform: translateX(24px) rotate(14deg); }
+@media (orientation: landscape) and (max-height: 540px) {
+  html body.col-mob.col-ny:not(.col-lv) .cm-me-box::before { content: none; }
+}
+
+/* ───────── белый олень вместо дракона (Камелот). Картинка цветная, поэтому маска дракона снимается ───────── */
+body.col-ny.col-on:not(.col-lv):not(.col-ny-no-deer)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-dragon {
+  width: 126px; right: 70px; aspect-ratio: 396 / 500; -webkit-mask: none; mask: none;
+  background: url('../assets/newyear/deer-standing.webp') center bottom / contain no-repeat; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .45));
+}
+@media (max-width: 900px) {
+  body.col-ny.col-on:not(.col-lv):not(.col-ny-no-deer)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-dragon { width: 96px; right: 24px; }
+}
+body.col-ny:not(.col-lv):not(.col-ny-no-deer)[data-col-appearance="camelot"] #col-atrium .col-greet > .col-ny-dhat { display: none !important; }
+html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-deer)[data-col-appearance="camelot"] .cm-me-box::before { content: none; }
+html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-deer)[data-col-appearance="camelot"] .cm-me-box::after {
+  width: min(124px, calc(100vw - 262px)); aspect-ratio: 544 / 380; opacity: 1; -webkit-mask: none; mask: none;
+  background: url('../assets/newyear/deer-lying.webp') center bottom / contain no-repeat;
+}
+
+/* ───────── Стрения в Колизее: в телефоне вместо статуи, на ПК в пустом правом краю карточки персоны ───────── */
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] #col-atrium .col-me-main { position: relative; }
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] #col-atrium .col-me-main::after {
+  content: ''; position: absolute; right: 6px; bottom: -18px; height: 206px; aspect-ratio: 321 / 600; pointer-events: none;
+  background: url('../assets/newyear/strenia.webp') center bottom / contain no-repeat;
+}
+@media (max-width: 1200px) {
+  body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] #col-atrium .col-me-main::after { content: none; }
+}
+html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] .cm-me-box::before { content: none; }
+html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] .cm-me-box::after {
+  width: min(82px, calc(100vw - 262px)); aspect-ratio: 321 / 600; opacity: 1; -webkit-mask: none; mask: none;
+  background: url('../assets/newyear/strenia.webp') center bottom / contain no-repeat;
+}
+
+/* ───────── выключенные части праздника ───────── */
+html body.col-ny.col-ny-no-lights .col-ny-garland { display: none !important; }
+html body.col-ny.col-ny-no-arches .col-ny-arch { display: none !important; }
+html body.col-ny.col-ny-no-arches .col-win .col-me-big { margin-top: 4px; }
+html body.col-ny.col-ny-no-arches .col-win .col-masks .col-ms-head { padding: 0; }
+html body.col-ny.col-ny-no-hats .col-ny-dhat { display: none !important; }
+html body.col-mob.col-ny.col-ny-no-hats:not(.col-lv) .cm-me-box::before { content: none !important; }
+html body.col-mob .cm-fir { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; fill: currentColor; stroke: none; }
+
+/* ───────── приглашение с ёлкой (src/ui/nytree.js) ───────── */
+#col-nytree { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 99990; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgb(22 52 40 / .94), rgb(6 10 12 / .96)); opacity: 1; transition: opacity .7s ease; animation: col-nyt-in .6s ease both; }
+#col-nytree.gone { opacity: 0; pointer-events: none; }
+@keyframes col-nyt-in { from { opacity: 0; } }
+#col-nytree .col-nyt { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; text-align: center; color: #f5f0e0; font-family: var(--col-f-text, serif); max-height: 100%; box-sizing: border-box; }
+#col-nytree h3 { margin: 0; font: 400 34px/1.15 var(--col-f-head, serif); color: #f8de98; }
+#col-nytree p { margin: 0; max-width: 340px; font-size: 19px; line-height: 1.35; }
+#col-nytree button { cursor: pointer; background: none; border: 0; color: inherit; }
+#col-nytree .col-nyt-tree { padding: 0; width: min(300px, 70vw, 40vh); filter: drop-shadow(0 0 18px rgb(255 216 107 / .25)); transition: transform .25s ease, filter .4s ease; }
+#col-nytree .col-nyt-tree img { display: block; width: 100%; height: auto; }
+#col-nytree .col-nyt-tree:hover, #col-nytree .col-nyt-tree:focus-visible { transform: scale(1.04); filter: drop-shadow(0 0 28px rgb(255 216 107 / .55)); }
+#col-nytree.lit .col-nyt-tree { transform: scale(1.1); filter: drop-shadow(0 0 46px rgb(255 216 107 / .85)); }
+#col-nytree .col-nyt-no { margin-top: 6px; padding: 8px 18px; border: 1px solid rgb(230 195 110 / .55); border-radius: 3px; font: italic 17px var(--col-f-text, serif); }
+#col-nytree.lit :is(h3, p, .col-nyt-no) { visibility: hidden; }
+
+/* ───────── маленькая ёлка в углу ───────── */
+#col-nycorner { position: fixed; right: 18px; bottom: 18px; width: 84px; z-index: 99980; }
+#col-nycorner button { cursor: pointer; border: 0; }
+#col-nycorner .col-nyc-tree { display: block; width: 100%; padding: 0; background: none; transform-origin: 50% 100%; animation: col-nyc-hop 2.4s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .5)) drop-shadow(0 0 10px rgb(255 216 107 / .4)); }
+#col-nycorner .col-nyc-tree img { display: block; width: 100%; height: auto; }
+#col-nycorner .col-nyc-x { position: absolute; top: -6px; right: -8px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font: 16px/22px sans-serif; text-align: center; color: #f5f0e0; background: rgb(8 14 12 / .8); box-shadow: 0 0 0 1px rgb(230 195 110 / .6); }
+@keyframes col-nyc-hop { 0%, 52%, 100% { transform: translateY(0) scale(1); } 60% { transform: translateY(0) scale(1.08, .9); } 72% { transform: translateY(-24px) scale(.95, 1.07); } 84% { transform: translateY(0) scale(1.06, .93); } 91% { transform: translateY(-7px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { #col-nycorner .col-nyc-tree { animation: none; } }
+html body.col-mob #col-nycorner { right: 14px; bottom: 140px; width: 60px; }   /* выше панели и поля ввода */
+html body.col-lv #col-nycorner { display: none; }
+
+/* ───────── снег (src/ui/snow.js) ───────── */
+.col-snow { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: -1; pointer-events: none; }
+.col-snow.top { z-index: 100000; }
+
+/* ───────── палитра «Ель и бордо»: плашка галереи в тёмной ели, карточки, приветствие и колонна на ПК бордовые ───────── */
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) :is(#col-atrium .col-rh, #cm-page .cm-ghead) { --col-card: var(--col-side); background: var(--col-side); }
+/* нижнее меню телефона на бордовых палитрах: пока не нажато, значки белые */
+html body.col-mob:is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) #cm-nav button:not([aria-current="page"]) { color: #fff; }
+/* плитки листа «Меню»: та же ель, что в шапке */
+html body.col-mob:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) #cm-sheet .cm-menu button { background: var(--col-side); }
+/* колонна на ПК бордовая; капитель и база берут цвета камня у #col-defs */
+body:not(.col-mob):not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]) #col-side { --col-side: #541925; --col-side2: #43131e; }
+body:not(.col-mob):not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]) #col-defs { --col-st-hi: #7a2b39; --col-st-mid: #5a1b28; --col-st-lo: #38101a; }
+/* зубцы над приветствием Камелота кладутся из камня палитры: под бордовой плашкой он бордовый */
+body:not(.col-mob):not(.col-lv)[data-col-theme="yulefir"] #col-atrium .col-greet::after { --col-st-hi: #6a222f; --col-st-mid: #541925; --col-st-lo: #541925; }
+/* колонка разделов в окнах: полупрозрачная ель поверх бордового давала коричневый */
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) .col-vtabs { background: var(--col-side); }
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) .col-vtabs button:is(.on, :hover) { background: var(--col-card); }
+/* кнопки на «Ель и бордо»: ровная ель, без градиента, главные тоже */
+body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) :is(.col-btn, .col-btn.col-primary, .col-btn.col-gen, .menu_button, .col-wh button) { background: var(--col-tint) !important; }
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]).col-mob :is(#cm-page, #cm-sheet) :is(.cm-actions button, .cm-plain, .cm-cta, .cm-wide-btn) { background: var(--col-tint) !important; }
+/* полупрозрачная ель на бордовом уходит в коричневый: выключенные кнопки и выбор способа в «Масках» залиты ровно */
+body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) .col-btn:disabled { opacity: 1; color: var(--col-faint); }
+body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) .col-dx-mode { background: var(--col-tint) !important; opacity: 1; }
+/* выбранный пункт: золото поверх бордового тоже давало коричневый */
+body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"], [data-col-theme="winternight"], [data-col-theme="wintereve"]) :is(.col-side-it.on, .col-dx-mode.on) { background: var(--col-tint) !important; }
+/* вымпелы на «Ель и бордо»: главный залит золотом */
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]) .col-win .col-btnrow.col-pennants > .col-btn.col-btn.col-primary { color: var(--col-card); text-shadow: none; }
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]) .col-win .col-btnrow.col-pennants > .col-btn.col-btn.col-primary::before { background: var(--col-gold); }
+/* «Морозное утро», Камелот: зубцы мягче, рамка плашки того же цвета */
+body.col-on:not(.col-mob):not(.col-lv)[data-col-theme="hoarfrost"] :is(#col-atrium .col-greet, .col-win)::before { --col-gold: #9dbde6; }
+body.col-on:not(.col-mob):not(.col-lv)[data-col-theme="hoarfrost"] #col-atrium .col-greet { border-color: #9dbde6; box-shadow: inset 0 0 0 5px var(--col-card), inset 0 0 0 6px #c3d8f1, 0 10px 24px -14px var(--col-shadow); }
+body.col-on:not(.col-mob):not(.col-lv)[data-col-theme="hoarfrost"] .col-win { border-color: #9dbde6; }
+/* «Зимняя ночь»: узор из снежинок на приветствии, карточке персоны и в «Масках» */
+html body:not(.col-lv):is([data-col-theme="winternight"], [data-col-theme="wintereve"]) :is(#col-atrium .col-greet, #col-atrium .col-me, .col-win[data-win="masks"] .col-masks, #cm-page .cm-me-box, #cm-page .cm-hero) { background-image: url("../assets/newyear/flakes.svg"); background-repeat: repeat; background-position: center top; background-size: 460px 220px; }
+html body:not(.col-lv):is([data-col-theme="winternight"], [data-col-theme="wintereve"]).col-mob #cm-page :is(.cm-me-box, .cm-hero) { background-size: 320px 153px; }
+/* «Ель и бордо»: тот же узор, снежинки белые и тише: голубого в этой палитре нет */
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]) :is(#col-atrium .col-greet, #col-atrium .col-me, .col-win[data-win="masks"] .col-masks, #cm-page .cm-me-box, #cm-page .cm-hero) { background-image: url("../assets/newyear/flakes-white.svg"); background-repeat: repeat; background-position: center top; background-size: 460px 220px; }
+html body:not(.col-lv):is([data-col-theme="bordofir"], [data-col-theme="yulefir"]).col-mob #cm-page :is(.cm-me-box, .cm-hero) { background-size: 320px 153px; }
+/* ветка на колонне идёт от края до края; у свёрнутой колонны её концы не должны торчать из-за экрана */
+body.col-ny.col-side-off #col-side::after { display: none; }
+
+/* «Морозное утро»: тот же узор, снежинки голубые (светлая палитра) */
+html body:not(.col-lv):is([data-col-theme="frostmorn"], [data-col-theme="hoarfrost"]) :is(#col-atrium .col-greet, #col-atrium .col-me, .col-win[data-win="masks"] .col-masks, #cm-page .cm-me-box, #cm-page .cm-hero) { background-image: url("../assets/newyear/flakes-frost.svg"); background-repeat: repeat; background-position: center top; background-size: 460px 220px; }
+html body:not(.col-lv):is([data-col-theme="frostmorn"], [data-col-theme="hoarfrost"]).col-mob #cm-page :is(.cm-me-box, .cm-hero) { background-size: 320px 153px; }
+
+/* ───────── вкладка «Праздник» в настройках: разделы в двойных рамках ───────── */
+.col-set.col-hol { max-width: 900px; }
+html .col-set.col-hol h4 { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; }
+.col-set.col-hol h4::after { content: ""; flex: 1; height: 1px; background: var(--col-line); }
+.col-set.col-hol .col-hbox { padding: 6px 22px; border: 1px solid var(--col-gold); box-shadow: inset 0 0 0 4px var(--col-card), inset 0 0 0 5px var(--col-line); }
+.col-set.col-hol .col-hmain { background: var(--col-tint); }
+.col-set.col-hol .col-hrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px; margin: 0; padding: 11px 0; border: 0; border-top: 1px dotted var(--col-line); }
+.col-set.col-hol .col-hrow:first-child { border-top: 0; }
+.col-set.col-hol .col-hrow span { min-width: 0; }
+.col-set.col-hol .col-hrow b { display: block; font: normal calc(18px * var(--col-fs, 1)) / 1.3 var(--col-f-head); color: var(--col-ink); }
+.col-set.col-hol .col-hrow small { display: block; margin-top: 2px; font: italic calc(15px * var(--col-fs, 1)) / 1.3 var(--col-f-text); color: var(--col-ink2); opacity: 1; }
+.col-set.col-hol .col-hmain .col-hrow { padding: 15px 0; }
+.col-set.col-hol .col-hmain b { font-size: calc(22px * var(--col-fs, 1)); }
+.col-set.col-hol .col-pcards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

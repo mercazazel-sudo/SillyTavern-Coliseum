@@ -66,9 +66,10 @@ const drawTiles = (g, size, palette, random) => {
   g.fillStyle = palette.grout; g.fillRect(0, 0, size, size);
   const inlay = light ? blend(palette.O, '#5a3b12', .25) : blend(palette.O, '#f2cc72', .5);
   for (let j = 0; j < count; j++) for (let i = 0; i < count; i++) {
-    const ground = (i * 3 + j * 2) % 5 === 0 ? blend(palette.G, palette.R, .45) : ((i + j) & 1 ? palette.Y : palette.G);
+    const rare = palette.Z && ((i === 1 && j === 2) || (i === 3 && j === 0));   // Z: редкие светлые плитки, две из шестнадцати
+    const ground = rare ? palette.Z : (i * 3 + j * 2) % 5 === 0 ? palette.W ?? blend(palette.G, palette.R, .45) : ((i + j) & 1 ? palette.Y : palette.G);
     stone(g, i * cell + 1.5, j * cell + 1.5, cell - 3, cell - 3, jitter(ground, .04, random), palette, 200 + i + j * 4);
-    g.globalAlpha = .92; drawMotif(g, MOTIF_NAMES[(i + j * 2) % MOTIF_NAMES.length], i * cell + 14, j * cell + 14, (cell - 28) / 100, inlay); g.globalAlpha = 1;
+    g.globalAlpha = .92; drawMotif(g, MOTIF_NAMES[(i + j * 2) % MOTIF_NAMES.length], i * cell + 14, j * cell + 14, (cell - 28) / 100, rare ? palette.L : inlay); g.globalAlpha = 1;
   }
 };
 

@@ -1,5 +1,6 @@
 /** Страницы, которых нет в Pocket Tavern: «Внешний вид» и «Архив». Интерфейс страницы тот же, что у его страниц. */
 import { esc } from '../ui/kit.js';
+import { NY_PALETTES, PARTS } from '../ui/newyear.js';
 import { ago } from '../ui/chatutil.js';
 import * as sharp from './pt/sharp.js';
 import { BIG_AVA_KEY } from './pt/sharp.js';
@@ -15,6 +16,8 @@ const modes = (attr, list, current) => `<div class="cm-modes cm-wrap">${list.map
 const range = (name, label, value, min, max) =>
   `<label class="cm-field"><span>${label}: <b data-out="${name}">${value}%</b></span><input type="range" data-field="${name}" min="${min}" max="${max}" value="${value}"></label>`;
 const help = text => `<p class="cm-note">${text}</p>`;
+
+const FIR = '<svg class="cm-fir" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L7 9h2.6l-4.2 5.6h3L4 20h6.6v2.4h2.8V20H20l-4.4-5.4h3L14.4 9H17z"/></svg>';
 
 /** env: { settings, shared, sharpApi, paintClasses, repaint, chatMenuSetup, cvdType, cvdStrength, setCvd } */
 export function lookPage(env, { redraw }) {
@@ -53,9 +56,20 @@ export function lookPage(env, { redraw }) {
         `<button type="button" class="cm-themecard" data-sub="appearance" data-key="${esc(p.id)}" aria-pressed="${p.id === current}"><b>${esc(p.title)}</b><small>${about[p.id] ?? ''}</small></button>`).join('')}</div>`)
       + box('', row('list-palette', 'Палитра', paletteName()) + row('list-ava', 'Вид аватарок в чате', avaName().toLowerCase())
         + row('chatmenu', 'Кнопки меню чата') + toggle('data-sub="sharp"', env.sharpApi.isOn(), 'Убрать блюр с изображений'))
+      + holiday()
       + box('Вид Галереи', modes('gallery', [['cards', 'Карточки'], ['list', 'Список']], localStorage.getItem('cm_gallery') === 'list' ? 'list' : 'cards'))
       + box('Положение меню', modes('navpos', [['top', 'Вверху'], ['bottom', 'Внизу']], nav) + help('Боком меню всегда слева.'))
       + `<section class="cm-card2"><button type="button" class="cm-fold" data-sub="vision" aria-expanded="${vision}">Особенности зрения <span>${vision ? '▴' : '▾'}</span></button>${vision ? visionHtml() : ''}</section>`;
+  };
+
+  /** Всё новогоднее одним блоком: украшения, их части, снег и праздничные палитры. */
+  const holiday = () => {
+    const festive = shared.theme.list.filter(p => NY_PALETTES.includes(p.id));
+    return box(`${FIR}Праздник`, toggle('data-sub="newyear"', !!settings.newYear, 'Новогоднее настроение')
+      + (settings.newYear ? PARTS.filter(p => !p.desktop).map(p => toggle(`data-sub="nypart" data-key="${p.key}"`, settings[p.key] !== false, p.title)).join('') : '')
+      + toggle('data-sub="snow"', !!settings.snow, 'Снег')
+      + (settings.snow ? toggle('data-sub="snowTop"', !!settings.snowTop, 'Снег поверх интерфейса') : '')
+      + help('Праздничные палитры') + modes('palette', festive.map(p => [p.id, p.title]), settings.theme));
   };
 
   const leaveList = () => { list = ''; redraw(listAt); };
@@ -78,6 +92,9 @@ export function lookPage(env, { redraw }) {
       else if (sub === 'navpos') { localStorage.setItem(NAV_KEY, key); env.paintClasses(); }
       else if (sub === 'gallery') localStorage.setItem('cm_gallery', key);
       else if (sub === 'sharp') env.sharpApi.toggle();
+      else if (sub === 'newyear') shared.newYear?.set(!settings.newYear);
+      else if (sub === 'snow' || sub === 'snowTop') shared.snow?.set(sub, !settings[sub]);
+      else if (sub === 'nypart') shared.newYear?.setPart(key, settings[key] === false);
       else if (sub === 'chatmenu') { env.chatMenuSetup(); return; }
       else if (sub === 'vision') vision = !vision;
       else if (sub === 'cvd') env.setCvd(key);

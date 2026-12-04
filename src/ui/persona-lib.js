@@ -4,7 +4,7 @@
  * а переименование, фото, дублирование и удаление нажимают родные кнопки (они открывают родные диалоги Таверны).
  */
 import { report } from '../core/guard.js';
-import { ask, debounce, esc, initials, maskSvg } from './kit.js';
+import { activePersonaId, ask, debounce, esc, initials, loadPersonas, maskSvg } from './kit.js';
 import { createDossier } from './persona-dossier.js';
 import { THUMB_LIMITS, normalizeThumb, thumbStyle } from '../core/thumbs.js';
 
@@ -33,7 +33,7 @@ export async function startPersonaLib(doc, { shared, settings, save }) {
   const search = win.body.querySelector('input[type="search"]');
   const dossier = createDossier({ doc, settings, save, ctx, activeId: () => activeId(), getSelected: () => state.selected, host: () => win.body.closest('.col-win') ?? win.body, rerender: () => render(), setLore: (id, book) => setLore(id, book) });
 
-  const activeId = () => { const c = ctx(); return c.userAvatar ?? c.user_avatar ?? doc.querySelector('#user_avatar_block .avatar-container.selected')?.dataset.avatarId ?? ''; };
+  const activeId = () => activePersonaId(doc);
   const list = () => {
     const power = ctx().powerUserSettings ?? {};
     const names = power.personas ?? {}, descs = power.persona_descriptions ?? {};
@@ -265,5 +265,6 @@ export async function startPersonaLib(doc, { shared, settings, save }) {
   undo.push(() => shared.bus.removeEventListener('windows', onWindows));
   state.selected = activeId();
   render();
+  loadPersonas().then(() => { state.selected = activeId(); render(); }).catch(error => report('маски: модуль персон', error));
   return () => { for (const fn of undo.reverse()) { try { fn(); } catch (error) { report('откат масок', error); } } };
 }

@@ -123,7 +123,8 @@ function draw(kind, colors) {
     let pick = 0, top = -1;
     for (let m = 0; m < 5; m++) { const score = votes[s * 5 + m] * (m === 1 ? 1.6 : 1); if (score > top) { top = score; pick = m; } }
     const k = 0.93 + rnd() * 0.14;
-    for (let ch = 0; ch < 3; ch++) tone[s * 3 + ch] = Math.max(0, Math.min(255, pal[pick][ch] * k));
+    const base = colors.Z && (s * 7919) % 41 === 0 ? rgbOf(colors.Z) : pal[pick];   // Z: редкие светлые камешки
+    for (let ch = 0; ch < 3; ch++) tone[s * 3 + ch] = Math.max(0, Math.min(255, base[ch] * k));
   }
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = N;
