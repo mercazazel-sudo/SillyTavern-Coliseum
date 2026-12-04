@@ -29,7 +29,6 @@ const DEFAULTS = Object.freeze({
   bgScale: 100, bgPx: 50, bgPy: 50, bgVeil: 40, bgCell: 8, // свой фон: масштаб, сдвиг, затемнение, размер тессеры
   bgName: '',        // имя файла своего фона
   thumbs: null,      // миниатюры масок в круглой рамке: { idМаски: { zoom, x, y } }
-  experiments: null, // пробные функции: { scales, trophies }
   trophyDeep: null,  // раскопки трофеев: { аватар: { first, mask, failed, stamp, created } }
   newYear: false,    // новогодние украшения целиком
   nyLights: true, nyArches: true, nyFlakes: true, nyDeer: true, nyGoddess: true, nyHats: true, nyFir: true, // части праздника: огни, арки портретов, снежинки на разделителях, белый олень, колпаки, хвоя и ёлка на колонне
@@ -114,8 +113,6 @@ export function getSettings(context) {
   }
   migrateAppearanceSettings(settings);
   if (!Array.isArray(settings.themes)) settings.themes = [];
-  if (!settings.experiments || typeof settings.experiments !== 'object') settings.experiments = {};
-  for (const name of ['scales', 'trophies']) if (typeof settings.experiments[name] !== 'boolean') settings.experiments[name] = true;
   if (!appearanceProfile(settings.appearance).backgrounds.some(([id]) => id === settings.bg)) {
     settings.bg = appearanceProfile(settings.appearance).defaultBackground;
     settings.appearancePrefs[settings.appearance].bg = settings.bg;

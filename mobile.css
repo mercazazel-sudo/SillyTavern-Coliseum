@@ -371,3 +371,7 @@ html body.col-mob #cm-page .cm-line > small { flex: 0 1 auto; min-width: 0; text
 html body.col-mob.col-lv #cm-page .cm-line { flex-wrap: wrap; }
 html body.col-mob.col-lv #cm-page .cm-line > span:not(.cm-dots) { flex: 1 1 60%; }
 html body.col-mob.col-lv #cm-page .cm-line > small { order: 3; flex: 1 0 100%; text-align: left; }
+
+/* «Весы»: на телефоне это страница, а не окно; заголовок уже в шапке */
+html body.col-mob #cm-page .col-trace { position: static; margin: 10px 8px 18px; padding: 4px 14px 16px; overflow: visible; text-align: left; background: var(--col-card); border: 1px solid var(--col-gold); }
+html body.col-mob #cm-page .col-trace h3 { display: none; }

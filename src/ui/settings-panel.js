@@ -21,10 +21,6 @@ const WS_CARDS = [
   { id: 'stone', title: 'Везде камень', hint: 'плиты с фаской', preview: '<i class="col-m-lib"></i>' },
   { id: 'scroll', title: 'Везде свиток', hint: 'бумага с валиками', preview: '<i class="col-m-pop"></i>' },
 ];
-const EXPERIMENTS = [
-  { id: 'scales', title: 'Весы', hint: 'Из чего собран последний запрос. Открываются из меню у поля ввода.' },
-  { id: 'trophies', title: 'Трофеи персонажа', hint: 'Счёт чатов и сообщений под описанием персонажа и общая сводка во вкладке «Трофеи» среди персонажей.' },
-];
 const SLIDERS = [
   { key: 'bgCell', label: 'Размер тессеры', min: 4, max: 16, unit: ' px', only: 'imgmosaic' },
   { key: 'bgScale', label: 'Масштаб картинки', min: 30, max: 300, unit: '%' },
@@ -53,15 +49,11 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
       <div class="col-appearance-cards">${profiles.map(profile => `<button type="button" class="col-appearance-card${profile.id === settings.appearance ? ' on' : ''}" data-appearance="${profile.id}"><i class="col-appearance-preview col-appearance-preview-${profile.id}">${THEME_PREVIEWS[profile.id] ?? ''}</i><b>${escapeHtml(profile.title)}</b><small>${escapeHtml(profile.description)}</small></button>`).join('')}</div>
       <h4>Картинки</h4>
       <label class="col-frow col-sharp"><input type="checkbox" data-sharp${settings.sharpImages ? ' checked' : ''}><span>Чёткие аватарки и фоны</span></label>
-      <p class="col-note">Таверна показывает аватарки, маски и фоны сжатыми копиями, из-за этого они бывают размытыми. Параметр подставляет оригиналы. Файлы не меняются, выключается так же, без перезагрузки. Страница с очень большим числом персонажей может грузиться дольше.</p>
-      <h4>Эксперименты</h4>
-      <div class="col-exp">${EXPERIMENTS.map(x => `<label class="col-sw"><input type="checkbox" data-exp="${x.id}"${settings.experiments?.[x.id] ? ' checked' : ''}><i></i><span>${x.title}</span></label><p class="col-note">${x.hint}</p>`).join('')}</div>`;
+      <p class="col-note">Таверна показывает аватарки, маски и фоны сжатыми копиями, из-за этого они бывают размытыми. Параметр подставляет оригиналы. Файлы не меняются, выключается так же, без перезагрузки. Страница с очень большим числом персонажей может грузиться дольше.</p>`;
   };
   appearancePane.addEventListener('change', event => {
     const box = event.target.closest('[data-sharp]');
     if (box) shared.sharp?.set(box.checked);
-    const exp = event.target.closest('[data-exp]');
-    if (exp) { settings.experiments[exp.dataset.exp] = exp.checked; save(); bus.dispatchEvent(new Event('experiments')); }
   });
   appearancePane.addEventListener('click', event => {
     const card = event.target.closest('[data-appearance]');

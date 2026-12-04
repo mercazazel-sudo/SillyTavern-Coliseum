@@ -51,7 +51,7 @@ const AVA_SIZES = [['small', 'Маленькие'], ['big', 'Крупные'], [
 const AVA_STORED = { small: '0', big: '1', huge: '2' };
 const NAV_PLACES = [['bottom', 'Внизу'], ['top', 'Вверху']];
 // куда ведёт «назад» из листа; остальные листы просто закрываются
-const SHEET_BACK = { 'menu-main': 'menu', 'menu-look': 'menu', bg: 'menu', palette: 'menu-look', theme: 'menu-look', 'nav-place': 'menu-look', 'chat-ava': 'menu-look', chatmenu: '' };
+const SHEET_BACK = { chartro: 'char', 'menu-main': 'menu', 'menu-look': 'menu', bg: 'menu', palette: 'menu-look', theme: 'menu-look', 'nav-place': 'menu-look', 'chat-ava': 'menu-look', chatmenu: '' };
 const MENU_TILES = [['menu-main', 'Основные настройки', 'fa-sliders'], ['extensions', 'Расширения', 'fa-cubes'], ['background', 'Фон', 'fa-image'], ['menu-look', 'Внешний вид', 'fa-palette']];
 
 const button = (act, icon, label) => `<button type="button" class="cm-ico" data-act="${act}" aria-label="${label}">${svg(icon)}</button>`;
@@ -143,8 +143,8 @@ export function startShell(doc, { settings, save, shared }) {
   };
 
   const renderNav = () => {
-    const inMenu = (state.sheet && !['char', 'persona', 'folder', 'gallery'].includes(state.sheet)) || (state.view === 'sub' && ['ext', 'look'].includes(state.sub.kind));
-    const current = inMenu ? 'menu' : state.view === 'sub' ? (state.sub.kind === 'archive' ? 'home' : ['chats', 'links'].includes(state.sub.kind) ? 'chat' : 'people') : state.view;
+    const inMenu = (state.sheet && !['char', 'chartro', 'persona', 'folder', 'gallery'].includes(state.sheet)) || (state.view === 'sub' && ['ext', 'look'].includes(state.sub.kind));
+    const current = inMenu ? 'menu' : state.view === 'sub' ? (state.sub.kind === 'archive' ? 'home' : ['chats', 'links', 'scales'].includes(state.sub.kind) ? 'chat' : 'people') : state.view;
     nav.innerHTML = [['home', labels().home], ['chat', 'Чат'], ['people', labels().lore], ['menu', labels().settings]]
       .map(([key, label]) => `<button type="button" data-nav="${key}" aria-label="${esc(label)}"${key === current ? ' aria-current="page"' : ''}>${svg(key === 'home' && shared.appearance.current().id === 'camelot' ? 'castle' : key)}<span>${esc(label)}</span></button>`).join('');
   };
@@ -238,7 +238,7 @@ export function startShell(doc, { settings, save, shared }) {
     return state.filter === 'fav' && !q ? '<p class="cm-empty">В избранном пусто.</p>' : none;
   };
 
-  const boardOpen = () => state.tab === 'chars' && state.filter === 'trophies' && !state.fresh && !!shared.trophies?.isOn();
+  const boardOpen = () => state.tab === 'chars' && state.filter === 'trophies' && !state.fresh && !!shared.trophies;
   const fillBoard = () => { const host = page.querySelector('.col-tboard'); if (host) shared.trophies?.board(host); };
   const peopleHtml = () => {
     const tabs = state.fresh ? '' : `<div class="cm-tabs" role="tablist">${Object.entries(TABS)
@@ -256,7 +256,7 @@ export function startShell(doc, { settings, save, shared }) {
     const charTools = state.tab === 'chars'
       ? `<div class="cm-tools">${state.fresh ? '' : '<label class="cm-tool">Импорт персонажей<input type="file" multiple data-import-char accept=".png,.json,.yaml,.yml,.charx,.byaf"></label>'}
           <button type="button" class="cm-tool" data-favonly aria-pressed="${state.filter === 'fav'}">${STAR}Избранные</button>
-          ${!state.fresh && shared.trophies?.isOn() ? `<button type="button" class="cm-tool" data-trophies aria-pressed="${boardOpen()}"><i class="fa-solid fa-trophy" aria-hidden="true"></i>Трофеи</button>` : ''}</div>` : '';
+          ${!state.fresh && shared.trophies ? `<button type="button" class="cm-tool" data-trophies aria-pressed="${boardOpen()}"><i class="fa-solid fa-trophy" aria-hidden="true"></i>Трофеи</button>` : ''}</div>` : '';
     if (boardOpen()) return `${tabs}${charTools}<div class="col-tboard"></div>`;
     return `${tabs}${state.tab === 'lore' ? folderTools : charTools}<input type="search" class="cm-search text_pole" aria-label="Поиск" placeholder="Поиск по имени" value="${esc(state.query)}">
       <div class="cm-grid">${tiles()}</div>`;
@@ -301,7 +301,12 @@ export function startShell(doc, { settings, save, shared }) {
     else if (state.sheet === 'char') {
       const ch = st.ctx().characters.find(c => c.avatar === state.charId);
       rows = ch ? `<div class="cm-sheet-head">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div>`
-        + row('data-charact="chat"', 'Открыть чат') + row(`data-chats="${esc(ch.avatar)}"`, 'Все чаты') + row('data-charact="new"', 'Новый чат') + row(`data-card="${esc(ch.avatar)}"`, 'Редактировать карточку') + row(`data-links="${esc(ch.avatar)}"`, 'Лорбуки') : '';
+        + row('data-charact="chat"', 'Открыть чат') + row(`data-chats="${esc(ch.avatar)}"`, 'Все чаты') + row('data-charact="new"', 'Новый чат') + row(`data-card="${esc(ch.avatar)}"`, 'Редактировать карточку') + row(`data-links="${esc(ch.avatar)}"`, 'Лорбуки')
+        + (shared.trophies ? row('data-act="chartro"', 'Трофеи персонажа') : '') : '';
+    }
+    else if (state.sheet === 'chartro') {
+      const ch = st.ctx().characters.find(c => c.avatar === state.charId);
+      rows = subHead('Трофеи персонажа', 'chartro-back') + (ch ? `<div class="cm-sheet-head">${ava('avatar', ch.avatar, ch.name)}<b>${esc(ch.name)}</b></div><div class="col-trophies"></div>` : '');
     }
     else if (state.sheet === 'gallery') {
       const chat = state.recent?.[state.card];
@@ -337,6 +342,7 @@ export function startShell(doc, { settings, save, shared }) {
         `<button type="button" class="cm-menu-tile" data-act="${act}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></button>`).join('')}</div>`;
     }
     sheet.innerHTML = `<div class="cm-panel"><div class="cm-grip"></div>${rows}</div>`;
+    if (state.sheet === 'chartro') shared.trophies?.fill(sheet.querySelector('.col-trophies'), state.charId);
   };
 
   const render = () => {
@@ -367,6 +373,21 @@ export function startShell(doc, { settings, save, shared }) {
     }
   }).finally(() => { homeLoad = null; });
 
+  // «Весы»: модуль общий с компьютером и ждёт окно; здесь им служит внутренняя страница, открываемая из меню чата
+  const scalesBody = doc.createElement('div');
+  shared.phoneScales = {
+    body: scalesBody,
+    get isOpen() { return state.view === 'sub' && state.sub?.kind === 'scales'; },
+    open() { openSub('scales'); },
+    close() { if (this.isOpen) state.sub.exit(); },
+  };
+  off.push(() => { delete shared.phoneScales; });
+  const scalesPage = () => ({
+    kind: 'scales', title: () => 'Весы', load: async () => {},
+    html: () => '<div class="cm-scales"></div>',
+    mount: () => page.querySelector('.cm-scales')?.append(scalesBody),
+  });
+
   const env = {
     settings, shared, sharpApi: sharp, paintClasses: () => { paintAva(); body.classList.toggle('col-mob-nav-top', false); body.classList.toggle('cm-nav-top', navTop()); },
     repaint: () => { renderTop(); renderNav(); },
@@ -388,9 +409,9 @@ export function startShell(doc, { settings, save, shared }) {
   };
   const openSub = (kind, key) => st.attempt('открыть страницу', async () => {
     const from = state.view;
-    const tab = { newchar: 'chars', newpersona: 'personas', lore: 'lore', persona: 'personas', ext: '', look: '', archive: '', chats: from === 'home' ? '' : 'chars', card: 'chars', links: from === 'chat' ? '' : 'chars' }[kind];
+    const tab = { newchar: 'chars', newpersona: 'personas', lore: 'lore', persona: 'personas', ext: '', look: '', archive: '', scales: '', chats: from === 'home' ? '' : 'chars', card: 'chars', links: from === 'chat' ? '' : 'chars' }[kind];
     // куда уходим со страницы: в свою вкладку библиотеки, а из расширений — туда, откуда открыли меню
-    const back = ['links', 'ext', 'look', 'archive'].includes(kind) && from === 'chat' ? 'chat' : ['ext', 'look'].includes(kind) && from === 'people' ? 'people' : '';
+    const back = ['links', 'ext', 'look', 'archive', 'scales'].includes(kind) && from === 'chat' ? 'chat' : ['ext', 'look'].includes(kind) && from === 'people' ? 'people' : '';
     const close = ({ drawer, view, create } = {}) => {
       if (view || back) go(view || back); else if (tab) go('people', { tab }); else go('home');
       if (drawer) toggleDrawer(drawer);
@@ -403,7 +424,7 @@ export function startShell(doc, { settings, save, shared }) {
       toggleDrawer('right-nav-panel');
       $('#rm_button_selected_ch').trigger('click');
     };
-    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: (k, ctx_) => personaPage(k, { ...ctx_, settings, save }), ext: extPage, chats: (k, ctx_) => chatsPage(k, { ...ctx_, shared }), card: cardPage, links: linksPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
+    const sub = { look: (k, ctx_) => lookPage(env, ctx_), archive: (k, ctx_) => archivePage(env, ctx_), newchar: newCharPage, newpersona: newPersonaPage, lore: lorePage, persona: (k, ctx_) => personaPage(k, { ...ctx_, settings, save }), ext: extPage, chats: (k, ctx_) => chatsPage(k, { ...ctx_, shared }), card: cardPage, links: linksPage, scales: scalesPage }[kind](key, { redraw: redrawSub, close, native, open: openSub, scrollTop: () => page.scrollTop });
     sub.exit = () => close();
     sub.kind = kind;
     const asked = moves;
@@ -508,6 +529,8 @@ export function startShell(doc, { settings, save, shared }) {
       renderSheet();
       sheet.querySelector('.cm-panel').scrollTop = at;
     },
+    'chartro': () => { state.sheet = 'chartro'; renderSheet(); },
+    'chartro-back': () => { state.sheet = 'char'; renderSheet(); },
     'background': () => { state.sheet = 'bg'; renderSheet(); wallpaper.loadGallery().then(redrawBackground); },
     'bg-remove': () => { wallpaper.removeImage(); redrawBackground(); },
     'open-chat': el => st.attempt('открыть чат', async () => { await st.openChat(el.dataset.avatar, el.dataset.file); go('chat'); }),

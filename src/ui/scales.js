@@ -1,5 +1,5 @@
 /**
- * «Весы» (эксперимент): из чего собран последний запрос и что съело контекст.
+ * «Весы»: из чего собран последний запрос и что съело контекст.
  *  - Chat Completion: снимок счётчиков менеджера промптов в момент отправки (по каждому блоку пресета).
  *  - Остальные API и чат после перезагрузки: запись Таверны о промптах (itemizedPrompts), части пересчитываются токенайзером.
  * Общий счётчик oaiTotalTokens из этой записи не используется: итог складывается из частей.
@@ -34,12 +34,11 @@ const KNOWN = {
 };
 
 export async function startScales(doc, { settings, shared }) {
-  const win = shared.windows?.get('scales');
+  const win = shared.windows?.get('scales') ?? shared.phoneScales;   // на телефоне вместо окна страница оболочки
   if (!win) { report('весы', new Error('нет окна')); return () => {}; }
   const view = doc.defaultView;
   const undo = [];
   const ctx = () => globalThis.SillyTavern.getContext();
-  const enabled = () => !!settings.experiments?.scales;
   let openai, itemized;
   try {
     openai = await import('/scripts/openai.js');
@@ -137,7 +136,7 @@ export async function startScales(doc, { settings, shared }) {
   };
   win.body.addEventListener('click', event => { if (event.target.closest('[data-lore]')) shared.loreTrace?.openTrace(); });
 
-  const open = () => { if (!enabled()) return; win.open(); render(); };
+  const open = () => { win.open(); render(); };
 
   /* ───────── события ───────── */
   const types = ctx().eventTypes ?? {};
@@ -151,41 +150,33 @@ export async function startScales(doc, { settings, shared }) {
   listen('GENERATION_STARTED', type => { genType = String(type ?? ''); });
   listen('CHAT_COMPLETION_PROMPT_READY', data => {
     // пробные сборки и тихие запросы расширений не считаются «последним запросом»
-    if (!enabled() || data?.dryRun || genType === 'quiet') return;
+    if (data?.dryRun || genType === 'quiet') return;
     try { live = snapshot() ?? live; later(); } catch (error) { report('весы: снимок', error); }
   });
   listen('MESSAGE_RECEIVED', later);
   listen('CHAT_CHANGED', () => { live = null; later(); });
 
   /* ───────── пункт меню у поля ввода ───────── */
-  let item = null;
-  const sync = () => {
-    const menu = doc.querySelector('#options .options-content');
-    if (enabled() && !item && menu) {
-      item = doc.createElement('a');
-      item.id = 'col-opt-scales';
-      item.innerHTML = '<i class="fa-lg fa-solid fa-scale-balanced"></i><span>Весы: что в запросе</span>';
-      item.addEventListener('click', () => {
-        open();
-        const options = doc.getElementById('options');
-        const $ = view.jQuery ?? globalThis.jQuery;
-        const button = doc.getElementById('options_button');
-        if ($ && button && options && view.getComputedStyle(options).display !== 'none') $(button).trigger('click');
-      });
-      menu.append(item);
-    } else if (!enabled()) {
-      item?.remove(); item = null; live = null;
-      if (win.isOpen) win.close();
-    }
-  };
-  shared.bus.addEventListener('experiments', sync);
-  undo.push(() => { shared.bus.removeEventListener('experiments', sync); item?.remove(); });
+  const menu = doc.querySelector('#options .options-content');
+  if (menu) {
+    const item = doc.createElement('a');
+    item.id = 'col-opt-scales';
+    item.innerHTML = '<i class="fa-lg fa-solid fa-scale-balanced"></i><span>Весы: что в запросе</span>';
+    item.addEventListener('click', () => {
+      open();
+      const options = doc.getElementById('options');
+      const $ = view.jQuery ?? globalThis.jQuery;
+      const button = doc.getElementById('options_button');
+      if ($ && button && options && view.getComputedStyle(options).display !== 'none') $(button).trigger('click');
+    });
+    menu.append(item);
+    undo.push(() => item.remove());
+  }
   const onWindows = () => { if (win.isOpen) later(); };
   shared.bus.addEventListener('windows', onWindows);
   undo.push(() => shared.bus.removeEventListener('windows', onWindows));
 
   shared.scales = { open };
   undo.push(() => { delete shared.scales; });
-  sync();
   return () => { for (const fn of undo.reverse()) { try { fn(); } catch (error) { report('откат весов', error); } } };
 }

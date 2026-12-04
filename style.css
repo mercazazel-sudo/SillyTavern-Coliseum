@@ -1543,9 +1543,7 @@ body.col-phone h3, body.col-phone h4, body.col-phone .name_text { font-family: v
 .col-chl .col-chl-foot .col-btn { width: 100%; margin: 0; min-height: 40px; }
 .col-chl-busy .col-chl-list, .col-chl-busy .col-lib-bar, .col-chl-busy .col-chl-foot { pointer-events: none; opacity: .6; }
 
-/* ═════════ эксперименты: «Весы» и «Трофеи персонажа» ═════════ */
-.col-exp .col-sw { display: flex; justify-content: flex-start; margin: 10px 0 0; padding: 0; border: 0; }
-.col-exp .col-note { margin: 2px 0 0; }
+/* ═════════ «Весы» и «Трофеи персонажа» ═════════ */
 .col-sc-total { display: flex; align-items: baseline; gap: 12px; margin: 12px 0 8px; color: var(--col-ink2); }
 .col-sc-total b { font: 400 calc(34px * var(--col-fs, 1)) var(--col-f-head); color: var(--col-ink); }
 .col-sc-bar { display: flex; height: 18px; overflow: hidden; border: 1px solid var(--col-gold); background: var(--col-page); }

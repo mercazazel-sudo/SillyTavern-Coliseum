@@ -51,7 +51,7 @@ export async function startCharactersLib(doc, { shared }) {
 
   /* ───────── отрисовка ───────── */
   const renderPills = all => {
-    const trophies = !!shared.trophies?.isOn();
+    const trophies = !!shared.trophies;
     if (!trophies && state.filter === 'trophies') state.filter = 'all';
     $('pills').innerHTML = FILTERS.map(f => {
       const n = f.id === 'all' ? all.length : f.id === 'fav' ? all.filter(c => c.fav).length : all.filter(c => c.hasChat).length;
@@ -176,9 +176,6 @@ export async function startCharactersLib(doc, { shared }) {
   if (grid) { const observer = new view.MutationObserver(rerender); observer.observe(grid, { childList: true }); undo.push(() => observer.disconnect()); }
   const onWindows = () => { if (!win.isOpen) { if (state.mode === 'edit') backToList(); } else render(); };
   shared.bus.addEventListener('windows', onWindows);
-  const onExperiments = () => render();
-  shared.bus.addEventListener('experiments', onExperiments);
-  undo.push(() => shared.bus.removeEventListener('experiments', onExperiments));
   undo.push(() => shared.bus.removeEventListener('windows', onWindows));
 
   state.sel = activeAvatar() || list()[0]?.avatar || '';

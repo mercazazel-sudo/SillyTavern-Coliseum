@@ -1,5 +1,5 @@
 /**
- * «Трофеи персонажа» (эксперимент): блок в левой части Пантеона. Плитки: чаты, сообщения, самый длинный чат,
+ * «Трофеи персонажа»: блок в левой части Пантеона. Плитки: чаты, сообщения, самый длинный чат,
  * когда виделись, первая встреча, любимая маска. Ниже все восемь наград: полученные горят, у остальных кольцо
  * показывает, сколько пройдено. Первая встреча и маска требуют прочитать все чаты, поэтому считаются только
  * по кнопке. Раскопанное запоминается в настройках (settings.trophyDeep по аватару); кнопка возвращается,
@@ -21,7 +21,6 @@ const stamp = chats => [chats.length, chats.reduce((s, c) => s + (Number(c.chat_
 export function startTrophies(doc, { settings, save, shared }) {
   const cache = new Map();   // аватар → { sig, chats, deep, busy, progress }
   const hosts = new Map();   // аватар → последний узел, куда выводить
-  const enabled = () => !!settings.experiments?.trophies;
   const character = avatar => ctx()?.characters?.find(c => c.avatar === avatar);
   const signature = c => `${c?.date_last_chat ?? ''}:${c?.chat_size ?? ''}`;
   /** Прошлые раскопки этого персонажа. create_date отсекает нового персонажа с тем же именем файла. */
@@ -257,16 +256,15 @@ export function startTrophies(doc, { settings, save, shared }) {
   doc.addEventListener('click', onClick);
 
   shared.trophies = {
-    isOn: enabled,
     /** Общая сводка по всем персонажам в данный узел. */
     board(host) {
-      if (!host || !enabled()) return;
+      if (!host) return;
       fillBoard(host).catch(error => report('трофеи: сводка', error));
     },
     /** Заполняет блок трофеев; вызывается Пантеоном после каждой перерисовки левой части. */
     fill(host, avatar) {
       if (!host) return;
-      if (!enabled() || !avatar) { host.replaceChildren(); return; }
+      if (!avatar) { host.replaceChildren(); return; }
       host.dataset.av = avatar;
       hosts.set(avatar, host);
       load(avatar).catch(error => report('трофеи', error));
