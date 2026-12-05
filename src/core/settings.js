@@ -31,7 +31,7 @@ const DEFAULTS = Object.freeze({
   thumbs: null,      // миниатюры масок в круглой рамке: { idМаски: { zoom, x, y } }
   trophyDeep: null,  // раскопки трофеев: { аватар: { first, mask, failed, stamp, created } }
   newYear: false,    // новогодние украшения целиком
-  nyLights: true, nyArches: true, nyFlakes: true, nyDeer: true, nyGoddess: true, nyHats: true, nyFir: true, nyGreenTree: false, // части праздника: гирлянда, арки портретов, снежинки на разделителях, белый олень, колпаки, хвоя и ёлка на колонне
+  nyLights: true, nyArches: true, nyFlakes: true, nyDeer: true, nyGoddess: true, nyHats: true, nyFir: true, nyWhiteArches: false, nyWhiteTree: false, nyWhiteSwag: false, nyMeTree: false, // части праздника: гирлянда, арки портретов, снежинки на разделителях, белый олень, колпаки, хвоя и ёлка на колонне
   snow: false, snowTop: false, // снег и «поверх интерфейса» (иначе идёт за окнами)
   nyDone: 0,         // год Нового года, на который ёлку уже зажгли или убрали крестиком
 });

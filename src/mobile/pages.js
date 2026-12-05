@@ -1,6 +1,6 @@
 /** Страницы, которых нет в Pocket Tavern: «Внешний вид» и «Архив». Интерфейс страницы тот же, что у его страниц. */
 import { esc } from '../ui/kit.js';
-import { NY_PALETTES, PARTS } from '../ui/newyear.js';
+import { allWhite, ME_TREE, NY_PALETTES, PARTS, WHITE } from '../ui/newyear.js';
 import { ago } from '../ui/chatutil.js';
 import * as sharp from './pt/sharp.js';
 import { BIG_AVA_KEY } from './pt/sharp.js';
@@ -67,10 +67,15 @@ export function lookPage(env, { redraw }) {
     const festive = shared.theme.list.filter(p => NY_PALETTES.includes(p.id));
     return box(`${FIR}Праздник`, toggle('data-sub="newyear"', !!settings.newYear, 'Новогоднее настроение')
       + (settings.newYear ? PARTS.filter(p => !p.desktop).map(p => toggle(`data-sub="nypart" data-key="${p.key}"`, settings[p.key] !== false, p.title)).join('') : '')
+      + (settings.newYear ? toggle(`data-sub="nypart" data-key="${ME_TREE}"`, !!settings[ME_TREE], 'Поставить ёлку') + help('Ёлка в карточке персоны вместо оленя, Стрении и колпаков.') : '')
       + toggle('data-sub="snow"', !!settings.snow, 'Снег')
       + (settings.snow ? toggle('data-sub="snowTop"', !!settings.snowTop, 'Снег поверх интерфейса') : '')
-      + help('Праздничные палитры') + modes('palette', festive.map(p => [p.id, p.title]), settings.theme));
+      + help('Праздничные палитры') + modes('palette', festive.map(p => [p.id, p.title]), settings.theme))
+      + (settings.newYear ? fir() : '');
   };
+  /** Цвет хвои своей рамкой под «Праздником». */
+  const fir = () => box(`${FIR}Хвоя`, help('По умолчанию зелёная.') + toggle('data-sub="nywhite"', allWhite(settings), 'Вся хвоя белая')
+    + WHITE.filter(p => !p.desktop).map(p => toggle(`data-sub="nypart" data-key="${p.key}"`, !!settings[p.key], p.title)).join(''));
 
   const leaveList = () => { list = ''; redraw(listAt); };
   return {
@@ -95,6 +100,7 @@ export function lookPage(env, { redraw }) {
       else if (sub === 'newyear') shared.newYear?.set(!settings.newYear);
       else if (sub === 'snow' || sub === 'snowTop') shared.snow?.set(sub, !settings[sub]);
       else if (sub === 'nypart') shared.newYear?.setPart(key, settings[key] === false);
+      else if (sub === 'nywhite') shared.newYear?.setWhite(!allWhite(settings));
       else if (sub === 'chatmenu') { env.chatMenuSetup(); return; }
       else if (sub === 'vision') vision = !vision;
       else if (sub === 'cvd') env.setCvd(key);

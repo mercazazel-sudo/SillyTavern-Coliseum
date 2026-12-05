@@ -4,15 +4,20 @@
 
 body.col-ny:not(.col-lv) {
   --ny-hat: url('../assets/newyear/hat.webp');
-  --ny-garland: url('../assets/newyear/swag-white.webp');
-  --ny-tree: url('../assets/newyear/tree-white.webp');
+  --ny-garland: url('../assets/newyear/swag-green.webp');
+  --ny-garland-ratio: 900 / 400;
+  --ny-tree: url('../assets/newyear/tree.webp');
 }
-body.col-ny:not(.col-lv):not(.col-ny-no-greentree) { --ny-tree: url('../assets/newyear/tree.webp'); }
+/* тумблеры раздела «Хвоя» */
+body.col-ny.col-ny-white-swag:not(.col-lv) { --ny-garland: url('../assets/newyear/swag-white.webp'); --ny-garland-ratio: 900 / 355; }
+body.col-ny.col-ny-white-tree:not(.col-lv) { --ny-tree: url('../assets/newyear/tree-white.webp'); }
 
 /* еловая арка вокруг портрета: круглая в Колизее, стрельчатая в Камелоте. Место и размер считает newyear.js */
 body.col-ny .col-ny-host { position: relative; }
 body.col-ny:not(.col-lv) .col-ny-arch { display: block; position: absolute; z-index: 4; pointer-events: none; background: url('../assets/newyear/arch-round.webp') center / 100% 100% no-repeat; }
 body.col-ny:not(.col-lv)[data-col-appearance="camelot"] .col-ny-arch { background-image: url('../assets/newyear/arch-pointed.webp'); }
+body.col-ny.col-ny-white-arches:not(.col-lv) .col-ny-arch { background-image: url('../assets/newyear/arch-white-round.webp'); }
+body.col-ny.col-ny-white-arches:not(.col-lv)[data-col-appearance="camelot"] .col-ny-arch { background-image: url('../assets/newyear/arch-white-pointed.webp'); }
 body.col-ny:not(.col-lv):not(.col-mob) .col-ny-arch { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .4)); }
 body.col-ny .col-arch-btn { z-index: 5; }   /* «⋯» и его меню поверх хвои */
 body.col-ny .col-cmenu { z-index: 6; }
@@ -30,10 +35,11 @@ html body.col-ny.col-on:not(.col-lv):not(.col-ny-no-flakes) .col-rule i { width:
 
 /* ───────── ПК: хвоя на колонне ───────── */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side::after {
-  content: ''; position: absolute; left: 3px; right: 3px; top: 22px; aspect-ratio: 900 / 394; z-index: 3; pointer-events: none;
+  content: ''; position: absolute; left: 3px; right: 3px; top: 22px; aspect-ratio: var(--ny-garland-ratio); z-index: 3; pointer-events: none;
   background: var(--ny-garland) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .45));
 }
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 82px; }
+body.col-ny.col-ny-white-swag.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 72px; }
 
 /* ёлка внизу колонны: сжимается на невысоком экране, чтобы не отбирать место у «Под рукой» */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col-foot::before {
@@ -111,6 +117,13 @@ html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-goddess)[data-col-appearanc
 html body.col-mob.col-ny:not(.col-lv):not(.col-ny-no-goddess)[data-col-appearance="coliseum"] .cm-me-box::after {
   width: min(82px, calc(100vw - 262px)); aspect-ratio: 321 / 600; opacity: 1; -webkit-mask: none; mask: none;
   background: url('../assets/newyear/strenia.webp') center bottom / contain no-repeat;
+}
+
+/* ───────── телефон, тумблер «Поставить ёлку»: в карточке персоны только ёлка ───────── */
+html body.col-mob.col-ny.col-ny-metree:not(.col-lv) #cm-page .cm-me-box::before { content: none; }
+html body.col-mob.col-ny.col-ny-metree:not(.col-lv) #cm-page .cm-me-box::after {
+  width: min(104px, calc(100vw - 262px)); aspect-ratio: 516 / 760; opacity: 1; -webkit-mask: none; mask: none;
+  background: var(--ny-tree) center bottom / contain no-repeat;
 }
 
 /* ───────── выключенные части праздника ───────── */
@@ -208,4 +221,10 @@ html .col-set.col-hol h4 { display: flex; align-items: center; gap: 12px; margin
 .col-set.col-hol .col-hrow small { display: block; margin-top: 2px; font: italic calc(15px * var(--col-fs, 1)) / 1.3 var(--col-f-text); color: var(--col-ink2); opacity: 1; }
 .col-set.col-hol .col-hmain .col-hrow { padding: 15px 0; }
 .col-set.col-hol .col-hmain b { font-size: calc(22px * var(--col-fs, 1)); }
+/* «Хвоя»: своя рамка с заголовком внутри */
+.col-set.col-hol .col-hfir { margin-top: 24px; }
+.col-set.col-hol .col-hhead { padding: 14px 0 10px; text-align: center; }
+.col-set.col-hol .col-hhead b { display: block; font: normal calc(22px * var(--col-fs, 1)) / 1.3 var(--col-f-head); color: var(--col-ink); }
+.col-set.col-hol .col-hhead small { display: block; margin-top: 2px; font: italic calc(15px * var(--col-fs, 1)) / 1.3 var(--col-f-text); color: var(--col-ink2); }
+.col-set.col-hol .col-hhead + .col-hrow { border-top: 1px dotted var(--col-line); }
 .col-set.col-hol .col-pcards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

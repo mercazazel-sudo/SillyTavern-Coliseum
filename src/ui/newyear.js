@@ -19,17 +19,28 @@ export const PARTS = [
   { key: 'nyGoddess', title: 'Стрения', hint: 'В Колизее богиня новогодних подарков: в карточке персоны и вместо статуи в телефоне.' },
   { key: 'nyHats', title: 'Колпаки', hint: 'На драконах Камелота и статуе в телефоне Колизея, когда вместо них не стоят олень и Стрения.' },
   { key: 'nyFir', title: 'Хвоя и ёлка на колонне', hint: 'Ветка наверху колонны и ёлка внизу.', desktop: true },
-  { key: 'nyGreenTree', title: 'Зелёная ёлка', hint: 'Вместо белой: на колонне и в приглашении.', desktop: true },
 ];
-/** Картинка ёлки: белая, а по тумблеру «Зелёная ёлка» прежняя. */
-export const treeUrl = settings => new URL(`../../assets/newyear/${settings.nyGreenTree ? 'tree' : 'tree-white'}.webp`, import.meta.url).href;
+/** Хвоя по умолчанию зелёная; тумблеры раздела «Белая хвоя» делают части белыми. */
+export const WHITE = [
+  { key: 'nyWhiteArches', title: 'Белые арки', hint: 'Вокруг портретов персонажей и персон.' },
+  { key: 'nyWhiteTree', title: 'Белая ёлка', hint: 'На колонне и в приглашении.' },
+  { key: 'nyWhiteSwag', title: 'Белая гирлянда на колонне', hint: 'Ветка с колокольчиками наверху колонны.', desktop: true },
+];
+/** Телефон, по желанию: ёлка в карточке персоны вместо всего, что там стоит. */
+export const ME_TREE = 'nyMeTree';
+export const allWhite = settings => WHITE.every(part => settings[part.key]);
+/** Картинка ёлки: зелёная или белая. */
+export const treeUrl = settings => new URL(`../../assets/newyear/${settings.nyWhiteTree ? 'tree-white' : 'tree'}.webp`, import.meta.url).href;
 /** Праздничные палитры обоих оформлений: из них показываются те, что есть у текущего. */
 export const NY_PALETTES = ['frostmorn', 'hoarfrost', 'winternight', 'wintereve', 'bordofir', 'yulefir'];
 
 /** Арки портретов, вокруг которых ставится еловая: главная, Пантеон, «Маски», телефон. */
 const FRAMES = '#col-atrium .col-frame, #col-atrium .col-pframe, .col-win .col-me-pic, .col-win .col-card-pic, #cm-page :is(.cm-arch, .cm-tile, .cm-portrait) > .cm-ava';
 /** Где на картинке арки проходит середина гирлянды: левый край, правый, верх и где кончается густая хвоя внизу (доли картинки). */
-const FIT = { coliseum: [.072, .928, .047, .972], camelot: [.076, .918, .082, .972] };
+const FIT = {
+  white: { coliseum: [.066, .929, .045, .970], camelot: [.077, .921, .047, .966] },
+  green: { coliseum: [.078, .921, .044, .962], camelot: [.076, .922, .045, .966] },
+};
 
 /** Точки крепления и глубина провиса шнура на крыше приветствия шириной w. */
 function layout(node, greet, w) {
@@ -109,13 +120,14 @@ export function startNewYear(doc, { settings, save, shared }) {
   const dress = () => {
     for (const tag of doc.querySelectorAll('.col-ny-arch')) if (!tag.frame?.isConnected || tag.frame.parentElement !== tag.parentElement) tag.remove();
     const appearance = body.dataset.colAppearance === 'camelot' ? 'camelot' : 'coliseum';
+    const colour = settings.nyWhiteArches ? 'white' : 'green';
     for (const el of doc.querySelectorAll(FRAMES)) {
       try {
         const host = el.parentElement;
         let tag = owners.get(el);
         sizes?.observe(el);
         if (!el.offsetWidth || !el.offsetHeight) continue;   // окно закрыто: наденем, когда откроют
-        if (tag?.isConnected && tag.dataset.key === [appearance, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join()) continue;
+        if (tag?.isConnected && tag.dataset.key === [colour, appearance, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join()) continue;
         if (!arched(el)) { tag?.remove(); continue; }
         hosted(host); hosted(el);
         if (!tag?.isConnected || tag.parentElement !== host) {
@@ -126,9 +138,9 @@ export function startNewYear(doc, { settings, save, shared }) {
           owners.set(el, tag);
           sizes?.observe(host);
         }
-        const [left, right, top, bottom] = FIT[appearance];
+        const [left, right, top, bottom] = FIT[colour][appearance];
         const w = el.offsetWidth / (right - left), h = el.offsetHeight / (bottom - top);   // редкие концы веток уходят ниже рамки
-        tag.dataset.key = [appearance, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join();
+        tag.dataset.key = [colour, appearance, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join();
         Object.assign(tag.style, { left: `${el.offsetLeft - w * left}px`, top: `${el.offsetTop - h * top}px`, width: `${w}px`, height: `${h}px` });
       } catch (error) { report('еловая арка', error); }
     }
@@ -165,6 +177,8 @@ export function startNewYear(doc, { settings, save, shared }) {
   const apply = () => {
     body.classList.toggle('col-ny', !!settings.newYear);
     for (const part of PARTS) body.classList.toggle(`col-ny-no-${part.key.slice(2).toLowerCase()}`, settings[part.key] === false);
+    for (const part of WHITE) body.classList.toggle(`col-ny-white-${part.key.slice(7).toLowerCase()}`, !!settings[part.key]);
+    body.classList.toggle('col-ny-metree', !!settings[ME_TREE]);
     for (const img of doc.querySelectorAll('img[data-nytree]')) img.src = treeUrl(settings);   // приглашение уже на экране
     if (!settings.newYear) { stop(); return; }
     if (!watch) {
@@ -182,10 +196,14 @@ export function startNewYear(doc, { settings, save, shared }) {
       try { settings.newYear = !!on; apply(); save(); } catch (error) { report('новогоднее настроение', error); }
     },
     setPart(key, on) {
-      if (!PARTS.some(part => part.key === key)) return;
+      if (key !== ME_TREE && ![...PARTS, ...WHITE].some(part => part.key === key)) return;
       try { settings[key] = !!on; apply(); save(); } catch (error) { report('часть праздника', error); }
+    },
+    /** Вся хвоя разом. */
+    setWhite(on) {
+      try { for (const part of WHITE) settings[part.key] = !!on; apply(); save(); } catch (error) { report('белая хвоя', error); }
     },
   };
   apply();
-  return () => { stop(); body.classList.remove('col-ny', ...PARTS.map(part => `col-ny-no-${part.key.slice(2).toLowerCase()}`)); delete shared.newYear; };
+  return () => { stop(); body.classList.remove('col-ny', 'col-ny-metree', ...PARTS.map(part => `col-ny-no-${part.key.slice(2).toLowerCase()}`), ...WHITE.map(part => `col-ny-white-${part.key.slice(7).toLowerCase()}`)); delete shared.newYear; };
 }
