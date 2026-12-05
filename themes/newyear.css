@@ -34,11 +34,6 @@ body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side::aft
 }
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 82px; }
 
-/* «Морозное утро»: колонна голубее, чтобы белая хвоя не сливалась с кладкой; мелкие подписи под это темнее */
-body.col-on:not(.col-mob):not(.col-lv):is([data-col-theme="frostmorn"], [data-col-theme="hoarfrost"]) #col-side {
-  --col-side: #9cc4ef; --col-side2: #7faee3; --col-st-hi: #b9d6f6; --col-st-mid: #94bdea; --col-st-lo: #739fd6; --col-cap: #c4ddf8; --col-faint: #2c456f;
-}
-
 /* ёлка внизу колонны: сжимается на невысоком экране, чтобы не отбирать место у «Под рукой» */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col-foot::before {
   content: ''; display: block; height: clamp(0px, max(min(170px, 100vh - 640px), min(220px, 100vh - 750px)), 220px); margin-bottom: 6px; pointer-events: none;
