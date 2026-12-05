@@ -6,6 +6,7 @@
  */
 import { report } from '../core/guard.js';
 import { createSnow } from './nyglobe-snow.js';
+import { THRESHOLD, createMotion } from './nyglobe-motion.js';
 import { GLOBE, ME_TREE, treeUrl } from './newyear.js';
 
 /** Размеры картинки стекла и круг внутри неё, в её пикселях. */
@@ -16,6 +17,7 @@ const TREE = { max: 220, min: 80, gap: 8 };   // высота ёлки на ко
 const PHONE_MAX = 128;
 const REACH = { x: 22, y: 14 };               // насколько шар отклоняется от места, px
 const TAP_SLOP = 5;
+const SHAKE = { snow: 0.3, sway: 5, max: 9 };   // отклик на тряску телефона
 /** Высота фигуры в долях радиуса стекла. */
 const FIGURE = { tree: 1.3, deer: 1.12, strenia: 1.34 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -188,6 +190,30 @@ export function startNyGlobe(doc, { settings }) {
     nudge(1);
   });
 
+  /* ───────── тряска телефона ───────── */
+  // ВЕТКА test: строка с показаниями датчика, чтобы подобрать порог на живом телефоне
+  const meter = doc.createElement('div');
+  meter.className = 'col-globe-meter';
+  meter.style.cssText = 'position:fixed;left:8px;right:8px;bottom:64px;z-index:99985;padding:6px 10px;border-radius:4px;background:rgb(0 0 0 / .82);color:#fff;font:12px/1.4 monospace;text-align:center;pointer-events:none';
+  const showMeter = info => { meter.textContent = `датчик: ${info.state} | сейчас ${info.now.toFixed(1)} | пик ${info.peak.toFixed(1)} | порог ${THRESHOLD} | толчков ${info.shakes}`; };
+  const motion = createMotion(view, {
+    onState: showMeter,
+    onShake: (a, extra) => {
+      const limit = v => clamp(v, -SHAKE.max, SHAKE.max);
+      snow.jolt(limit(a.x * SHAKE.snow), limit(-a.y * SHAKE.snow));   // у датчика ось y смотрит вверх, у экрана вниз
+      snow.stir(Math.min(0.08, extra / 150));                          // тряска «к себе и от себя» тоже поднимает снег
+      if (!drag) { sway.vx -= a.x * SHAKE.sway; sway.vy += a.y * SHAKE.sway; }
+      wake();
+    },
+  });
+  node.addEventListener('click', () => motion.ask());
+  const feel = () => {
+    const want = body.classList.contains('col-mob') && node.isConnected && !node.hidden && !still?.matches;
+    motion.set(want);
+    if (want && !meter.isConnected) { showMeter(motion.info); doc.documentElement.append(meter); }
+    else if (!want) meter.remove();
+  };
+
   /* ───────── место и размер ───────── */
   /** Сколько px колонны свободно под списком, если считать свободным и то, что украшение занимает сейчас (taken). */
   function sideRoom(nav, taken) {
@@ -231,6 +257,7 @@ export function startNyGlobe(doc, { settings }) {
     drag = null;
     node.remove();
     body.classList.remove('col-ny-globe');
+    feel();
   };
 
   async function sync() {
@@ -268,6 +295,7 @@ export function startNyGlobe(doc, { settings }) {
       }
       const column = doc.querySelector('#col-side .col-nav');
       if (!phone && column) watchList(column);
+      feel();
       paint();
     } catch (error) { pending = ''; report('снежный шар', error); }
   }
