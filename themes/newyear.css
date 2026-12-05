@@ -5,8 +5,9 @@
 body.col-ny:not(.col-lv) {
   --ny-hat: url('../assets/newyear/hat.webp');
   --ny-garland: url('../assets/newyear/swag-white.webp');
-  --ny-tree: url('../assets/newyear/tree.webp');
+  --ny-tree: url('../assets/newyear/tree-white.webp');
 }
+body.col-ny:not(.col-lv):not(.col-ny-no-greentree) { --ny-tree: url('../assets/newyear/tree.webp'); }
 
 /* еловая арка вокруг портрета: круглая в Колизее, стрельчатая в Камелоте. Место и размер считает newyear.js */
 body.col-ny .col-ny-host { position: relative; }

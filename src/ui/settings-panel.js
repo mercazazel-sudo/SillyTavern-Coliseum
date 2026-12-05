@@ -4,7 +4,7 @@
  * Если окон нет (запуск без модуля окон), панель не создаётся.
  */
 import { CUSTOM_KEYS } from '../core/palettes.js';
-import { WINDOW_STYLES } from '../core/settings.js';
+import { selectBackground, WINDOW_STYLES } from '../core/settings.js';
 import { report } from '../core/guard.js';
 import { ask, esc as escapeHtml } from './kit.js';
 import { THEME_PREVIEWS } from './theme-previews.js';
@@ -124,11 +124,11 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
       bgPane.querySelector(`[data-val="${s.key}"]`).textContent = `${settings[s.key]}${s.unit}`;
     }
   };
-  bgSelect.addEventListener('change', () => { settings.bg = bgSelect.value; save(); bus.dispatchEvent(new Event('bg')); syncBg(); });
+  bgSelect.addEventListener('change', () => { selectBackground(settings, bgSelect.value); save(); bus.dispatchEvent(new Event('bg')); syncBg(); });
   // выбор картинки в галерее при включённой мозаике сразу включает «Свой фон»
   const onGallery = event => {
     if (!event.target.closest?.('.bg_example') || isImageMode()) return;
-    settings.bg = 'img'; save(); bus.dispatchEvent(new Event('bg')); syncBg();
+    selectBackground(settings, 'img'); save(); bus.dispatchEvent(new Event('bg')); syncBg();
   };
   galleryPane?.addEventListener('click', onGallery);
   undo.push(() => galleryPane?.removeEventListener('click', onGallery));

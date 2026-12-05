@@ -5,6 +5,7 @@
 import { report, tavernBackgrounds, thumb } from './st.js';
 import { buildTile, colorsFor, KINDS } from '../../core/mosaic.js';
 import { buildCamelotTile, isCamelotBackground } from '../../core/camelot-backgrounds.js';
+import { selectBackground } from '../../core/settings.js';
 
 const KEY = 'cm_bg';
 const IMAGE_KEY = 'cm_bg_image';
@@ -120,7 +121,7 @@ export function startBackground(doc, env) {
     },
     setMode(mode) { if (MODES[mode]) { settings.mode = mode; save(); apply(); } },
     built(id) {
-      env.settings.bg = id;
+      selectBackground(env.settings, id);
       env.save();
       env.shared.bus.dispatchEvent(new Event('bg'));
       env.shared.wall?.relayout?.();

@@ -1,14 +1,16 @@
 /**
  * Новогоднее приглашение (с 1 декабря по 14 января): в углу подпрыгивает ёлка. Нажатие открывает окно «С наступающим»,
  * «Не сейчас» убирает ёлку обратно в угол. Нажатие на большую ёлку зажигает праздник: украшения, «Jingle Bells», снег
- * (пока играет мелодия — за окнами и поверх них, потом только за окнами) и палитра «Ель и бордо» текущей темы. Крестик у маленькой ёлки убирает её до следующего года.
- * Мелодия и ёлка: assets/newyear (jingle.mp3, tree.webp). Отладка: ?col_tree=1 показывает ёлку в любое время.
+ * (пока играет мелодия — за окнами и поверх них, потом только за окнами), палитра «Ель и бордо» и зимний фон текущей темы. Крестик у маленькой ёлки убирает её до следующего года.
+ * Мелодия и ёлка: assets/newyear (jingle.mp3, tree-white.webp и зелёная tree.webp). Отладка: ?col_tree=1 показывает ёлку в любое время.
  */
 import { report } from '../core/guard.js';
+import { selectBackground } from '../core/settings.js';
+import { treeUrl } from './newyear.js';
 
 const PALETTE = { coliseum: 'bordofir', camelot: 'yulefir' };
+const BACKGROUND = { coliseum: 'snow', camelot: 'heraldry' };
 const SOUND = new URL('../../assets/newyear/jingle.mp3', import.meta.url).href;
-const TREE = new URL('../../assets/newyear/tree.webp', import.meta.url).href;
 const SILENT_PARTY = 9000;   // мс: сколько снег идёт поверх окон, если мелодия не заиграла
 
 /** Год сезона: декабрь и первые две недели января считаются одним Новым годом. 0 вне сезона. */
@@ -29,7 +31,7 @@ function jingle(view) {
   } catch (error) { report('ёлка: мелодия', error); return null; }
 }
 
-const treeImg = () => `<img src="${TREE}" alt="" draggable="false">`;
+const treeImg = settings => `<img data-nytree src="${treeUrl(settings)}" alt="" draggable="false">`;
 
 export function startNyTree(doc, { settings, save, shared }) {
   const view = doc.defaultView;
@@ -68,8 +70,10 @@ export function startNyTree(doc, { settings, save, shared }) {
       shared.snow?.set('snowTop', false);   // после мелодии снег остаётся только за окнами
       shared.snow?.set('snow', true);
       snowWithMusic(audio);
-      const palette = PALETTE[shared.appearance?.current?.().id] ?? PALETTE.coliseum;
-      shared.theme?.set(palette);
+      const look = shared.appearance?.current?.().id === 'camelot' ? 'camelot' : 'coliseum';
+      shared.theme?.set(PALETTE[look]);
+      selectBackground(settings, BACKGROUND[look]); save();
+      shared.bus?.dispatchEvent(new Event('bg'));
     } catch (error) {
       report('ёлка: праздник', error);
       globalThis.toastr?.error?.('Не всё получилось включить. Подробности в консоли.', 'Колизей');
@@ -85,8 +89,8 @@ export function startNyTree(doc, { settings, save, shared }) {
       layer.id = 'col-nytree';
       layer.setAttribute('role', 'dialog');
       layer.setAttribute('aria-label', 'Новогоднее настроение');
-      layer.innerHTML = `<div class="col-nyt"><button type="button" class="col-nyt-tree" aria-label="Зажечь ёлку">${treeImg()}</button>
-        <h3>С наступающим!</h3><p>Нажми на ёлку: пойдёт снег, зазвенят колокольчики и сменится палитра.</p>
+      layer.innerHTML = `<div class="col-nyt"><button type="button" class="col-nyt-tree" aria-label="Зажечь ёлку">${treeImg(settings)}</button>
+        <h3>С наступающим!</h3><p>Нажми на ёлку: пойдёт снег, зазвенят колокольчики, сменятся палитра и фон.</p>
         <button type="button" class="col-nyt-no">Не сейчас</button></div>`;
       layer.querySelector('.col-nyt-tree').addEventListener('click', light);
       layer.querySelector('.col-nyt-no').addEventListener('click', later);
@@ -101,7 +105,7 @@ export function startNyTree(doc, { settings, save, shared }) {
       if (corner || layer || settings.nyDone === year && !forced) return;
       corner = doc.createElement('div');
       corner.id = 'col-nycorner';
-      corner.innerHTML = `<button type="button" class="col-nyc-tree" title="С наступающим!" aria-label="Открыть новогоднее приглашение">${treeImg()}</button>
+      corner.innerHTML = `<button type="button" class="col-nyc-tree" title="С наступающим!" aria-label="Открыть новогоднее приглашение">${treeImg(settings)}</button>
         <button type="button" class="col-nyc-x" title="Убрать ёлку до следующего года" aria-label="Убрать ёлку до следующего года">×</button>`;
       corner.querySelector('.col-nyc-tree').addEventListener('click', open);
       corner.querySelector('.col-nyc-x').addEventListener('click', () => { done(); closeCorner(); });

@@ -19,7 +19,10 @@ export const PARTS = [
   { key: 'nyGoddess', title: 'Стрения', hint: 'В Колизее богиня новогодних подарков: в карточке персоны и вместо статуи в телефоне.' },
   { key: 'nyHats', title: 'Колпаки', hint: 'На драконах Камелота и статуе в телефоне Колизея, когда вместо них не стоят олень и Стрения.' },
   { key: 'nyFir', title: 'Хвоя и ёлка на колонне', hint: 'Ветка наверху колонны и ёлка внизу.', desktop: true },
+  { key: 'nyGreenTree', title: 'Зелёная ёлка', hint: 'Вместо белой: на колонне и в приглашении.', desktop: true },
 ];
+/** Картинка ёлки: белая, а по тумблеру «Зелёная ёлка» прежняя. */
+export const treeUrl = settings => new URL(`../../assets/newyear/${settings.nyGreenTree ? 'tree' : 'tree-white'}.webp`, import.meta.url).href;
 /** Праздничные палитры обоих оформлений: из них показываются те, что есть у текущего. */
 export const NY_PALETTES = ['frostmorn', 'hoarfrost', 'winternight', 'wintereve', 'bordofir', 'yulefir'];
 
@@ -50,9 +53,9 @@ function layout(node, greet, w) {
 const asset = name => new URL(`../../assets/newyear/${name}.webp`, import.meta.url).href;
 /** Игрушки для крыши: [ширина, высота, точка на шнуре по x и y] в пикселях рисунка; на экране в TOY раз меньше. */
 const TOYS = {
-  sock: [250, 440, 136, 30], ball: [221, 333, 110, 1], ball2: [220, 332, 109, 1], white: [221, 333, 110, 1], heart: [261, 296, 131, 1], bulb: [194, 366, 96, 6],
+  sock: [250, 440, 136, 30], ball: [221, 333, 110, 1], ball2: [220, 332, 109, 1], candy: [221, 333, 110, 1], deer: [221, 333, 110, 1], heart: [261, 296, 131, 1], bulb: [194, 366, 96, 6],
 };
-const ORDER = ['sock', 'ball', 'heart', 'bulb', 'white', 'sock', 'white', 'heart', 'bulb', 'ball2'];
+const ORDER = ['sock', 'ball', 'heart', 'bulb', 'candy', 'sock', 'deer', 'heart', 'bulb', 'ball2'];
 const TOY = .108;
 const GLASS = [96, 260];   // середина стекла лампочки
 
@@ -162,6 +165,7 @@ export function startNewYear(doc, { settings, save, shared }) {
   const apply = () => {
     body.classList.toggle('col-ny', !!settings.newYear);
     for (const part of PARTS) body.classList.toggle(`col-ny-no-${part.key.slice(2).toLowerCase()}`, settings[part.key] === false);
+    for (const img of doc.querySelectorAll('img[data-nytree]')) img.src = treeUrl(settings);   // приглашение уже на экране
     if (!settings.newYear) { stop(); return; }
     if (!watch) {
       // главную перерисовывают целиком, тема меняет крышу, зубцы пересчитываются: следим и перерисовываем только изменившееся
