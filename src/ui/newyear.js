@@ -30,7 +30,7 @@ export const WHITE = [
 export const ME_TREE = 'nyMeTree';
 /** По желанию: снежный шар (src/ui/nyglobe.js). На ПК вместо ёлки на колонне, в телефоне вместо рисунка в карточке персоны. */
 export const GLOBE = 'nyGlobe';
-export const GLOBE_HINT = 'Встряхни мышью или пальцем. На колонне в нём ёлка, в телефоне олень или Стрения.';
+export const GLOBE_HINT = 'Встряхни мышью или пальцем, телефон можно просто качнуть. На колонне в нём ёлка, в телефоне олень или Стрения.';
 export const allWhite = settings => WHITE.every(part => settings[part.key]);
 /** Картинка ёлки: зелёная или белая. */
 export const treeUrl = settings => new URL(`../../assets/newyear/${settings.nyWhiteTree ? 'tree-white' : 'tree'}.webp`, import.meta.url).href;

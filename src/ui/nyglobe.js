@@ -6,6 +6,7 @@
  */
 import { report } from '../core/guard.js';
 import { createSnow } from './nyglobe-snow.js';
+import { THRESHOLD, createMotion } from './nyglobe-motion.js';
 import { GLOBE, ME_TREE, treeUrl } from './newyear.js';
 
 /** Размеры картинки стекла и круг внутри неё, в её пикселях. */
@@ -16,6 +17,7 @@ const TREE = { max: 220, min: 80, gap: 8 };   // высота ёлки на ко
 const PHONE_MAX = 128;
 const REACH = { x: 22, y: 14 };               // насколько шар отклоняется от места, px
 const TAP_SLOP = 5;
+const SHAKE = { snow: 0.9, sway: 12, stir: 90, max: 9 };   // отклик на тряску телефона
 /** Высота фигуры в долях радиуса стекла. */
 const FIGURE = { tree: 1.3, deer: 1.12, strenia: 1.34 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -188,6 +190,23 @@ export function startNyGlobe(doc, { settings }) {
     nudge(1);
   });
 
+  /* ───────── тряска телефона ───────── */
+  const motion = createMotion(view, {
+    onShake: (a, extra) => {
+      // толчок растёт от превышения порога: лёгкое движение поднимает часть снега, резкое весь
+      const over = extra / (extra + THRESHOLD);
+      const x = a.x * over, y = a.y * over;
+      const limit = v => clamp(v, -SHAKE.max, SHAKE.max);
+      snow.jolt(limit(x * SHAKE.snow), limit(-y * SHAKE.snow));   // у датчика ось y смотрит вверх, у экрана вниз
+      snow.stir(Math.min(0.08, extra / SHAKE.stir));              // тряска «к себе и от себя» тоже поднимает снег
+      if (!drag) { sway.vx -= x * SHAKE.sway; sway.vy += y * SHAKE.sway; }
+      wake();
+    },
+  });
+  node.addEventListener('click', () => motion.ask());
+  /** Датчик слушается, только пока шар виден на телефоне и система не просит уменьшить движение. */
+  const feel = () => motion.set(body.classList.contains('col-mob') && node.isConnected && !node.hidden && !still?.matches);
+
   /* ───────── место и размер ───────── */
   /** Сколько px колонны свободно под списком, если считать свободным и то, что украшение занимает сейчас (taken). */
   function sideRoom(nav, taken) {
@@ -231,6 +250,7 @@ export function startNyGlobe(doc, { settings }) {
     drag = null;
     node.remove();
     body.classList.remove('col-ny-globe');
+    feel();
   };
 
   async function sync() {
@@ -268,6 +288,7 @@ export function startNyGlobe(doc, { settings }) {
       }
       const column = doc.querySelector('#col-side .col-nav');
       if (!phone && column) watchList(column);
+      feel();
       paint();
     } catch (error) { pending = ''; report('снежный шар', error); }
   }
