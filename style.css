@@ -896,8 +896,8 @@ body.col-on #col-side .col-nav a { position: relative; }
 .col-foot-btns .col-btn[hidden] { display: none !important; }
 
 /* ───────── лорбуки: настоящие переключатели «вкл/выкл» ───────── */
-.col-sw { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; font: italic calc(16px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-ink2); }
-.col-sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+.col-sw { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; font: italic calc(16px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-ink2); }
+.col-sw input { position: absolute; top: 0; left: 0; opacity: 0; width: 0; height: 0; }
 .col-sw i { position: relative; flex: none; width: 34px; height: 18px; border: 1px solid var(--col-line); border-radius: 9px; background: var(--col-page); transition: background .2s, border-color .2s; }
 .col-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--col-faint); transition: transform .2s, background .2s; }
 .col-sw input:checked + i { background: color-mix(in srgb, var(--col-gold) 30%, var(--col-page)); border-color: var(--col-gold); }
