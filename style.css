@@ -1597,3 +1597,26 @@ body:not(.col-dark) .col-tro-tile i { color: var(--col-gold); }
 .col-vision .col-lvtone.on { border-color: var(--col-gold); background: var(--col-accent); color: var(--col-accent-ink, #fff); }
 .col-vision .col-sw { display: flex; justify-content: flex-start; margin: 0 0 10px; padding: 0; border: 0; }
 .col-vision .col-info { margin-top: 16px; }
+
+/* главная: тумблеры масок, не влезшие в первый ряд (src/ui/atrium.js) */
+#col-atrium .col-sw .col-swb[hidden] { display: none !important; }
+
+/* «Выключить до перезагрузки»: в настройках над ссылками (src/ui/windows.js), не вкладка */
+.col-vtabs .col-vlinks button.col-off { display: block; width: auto; margin: 0 22px 10px; padding: 4px 0; border: 0; background: none; box-shadow: none; font: italic calc(17px * var(--col-fs, 1)) var(--col-f-text); color: var(--col-faint); text-align: left; }
+.col-vtabs .col-vlinks button.col-off:hover { color: var(--col-gold); background: none; }
+
+/* Маски: «Настройка миниатюры» отдельной строкой и с воздухом до «Когда надевается» */
+.col-ms-a > .col-thumb-open { display: block; width: 100%; box-sizing: border-box; margin: 14px 0 0; padding: 5px 11px; font-size: calc(16px * var(--col-fs, 1)); }
+.col-ms-a > .col-thumb ~ .col-ms-sec:first-of-type { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--col-line); }
+
+/* ───────── Маски: лента персон слева сверху вниз ───────── */
+.col-lib.col-masks { grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 22px; }
+.col-masks .col-ms-top { flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; padding: 0 18px 0 0; border-bottom: 0; border-right: 1px solid var(--col-line); }
+.col-masks .col-ms-top .col-search { flex: none; }
+.col-masks .col-ms-top .col-search .col-input { width: 100%; box-sizing: border-box; }
+.col-masks .col-ms-top .col-btn { width: 100%; }
+.col-masks .col-cards { flex: 1; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 8px; overflow-x: hidden; overflow-y: auto; padding: 2px 6px 2px 2px; }
+.col-masks .col-card { flex: 0 0 auto; min-width: 0; max-width: none; width: 100%; box-sizing: border-box; padding: 8px 24px 8px 10px; gap: 12px; }
+.col-masks .col-card.sel { box-shadow: inset 3px 0 0 var(--col-gold); }
+.col-masks .col-ms-grid { grid-template-columns: 340px minmax(0, 1fr); gap: 24px; }
+.col-masks .col-ms-b { padding-left: 22px; }

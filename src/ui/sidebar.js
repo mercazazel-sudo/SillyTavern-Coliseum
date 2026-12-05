@@ -96,7 +96,7 @@ const CHEVRON_LEFT = '<svg viewBox="0 0 12 20" width="12" height="20" fill="none
 const CHEVRON_RIGHT = '<svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l6 7-6 7"/></svg>';
 
 
-export function startSidebar(doc, { settings, save, stopAll, shared }) {
+export function startSidebar(doc, { settings, save, shared }) {
   const view = doc.defaultView;
   const body = doc.body;
   const undo = [];
@@ -115,7 +115,7 @@ export function startSidebar(doc, { settings, save, stopAll, shared }) {
     <div class="col-brand"><h1>Колизей</h1></div>
     <div class="col-rule"><i></i></div>
     <nav class="col-nav">${ITEMS.map(item => `<a href="#" data-item="${item.id}">${SVG}${item.icon}</svg><span>${escapeHtml(item.title)}<small>${escapeHtml(item.hint)}</small></span></a>`).join('')}</nav>
-    <div class="col-foot"><span class="col-off" role="button" tabindex="0">Выключить до перезагрузки</span></div>
+    <div class="col-foot"></div>
     ${BASE}`;
   body.append(side);
   undo.push(() => side.remove());
@@ -195,9 +195,7 @@ export function startSidebar(doc, { settings, save, stopAll, shared }) {
         if (!shared.windows) { report('колонна', new Error('окна не запущены')); return; }
         if (item.win) shared.windows.toggle(item.win); else if (shared.atrium) shared.atrium.show(); else shared.windows.closeAll();
       } catch (error) { report('пункт колонны', error); }
-      return;
     }
-    if (event.target.closest('.col-off')) stopAll();
   });
   shared.bus?.addEventListener('windows', sync);
   shared.bus?.addEventListener('appearance', applyAppearance);

@@ -60,6 +60,18 @@ export function startAtrium(doc, { shared }) {
     return `<div class="col-frame"><div class="col-pic"${src ? ` style="background-image:url('${src.replace(/'/g, '%27')}')"` : ''}>${src ? '' : '<span>?</span>'}</div></div>`;
   };
 
+  /** «Сменить» занимает один ряд: что не влезло, прячется, все маски открываются кнопкой «Все маски». */
+  const fitMasks = () => {
+    const chips = [...root.querySelectorAll('.col-sw .col-swb')];
+    for (const chip of chips) chip.hidden = false;
+    const top = chips[0]?.offsetTop;
+    for (const chip of chips.filter(el => el.offsetTop > top + 4)) chip.hidden = true;
+  };
+  // ширина ряда меняется от окна, колонны, масштаба и показа самого Атриума
+  const rowSize = new view.ResizeObserver(() => fitMasks());
+  undo.push(() => rowSize.disconnect());
+  doc.fonts?.ready.then(fitMasks).catch(error => report('ряд масок', error));
+
   let menuOpen = null;   // номер карточки с открытым меню «⋯»
   const render = () => {
     const ctx = live();
@@ -97,6 +109,9 @@ export function startAtrium(doc, { shared }) {
       </section>
       <section class="col-recent"><div class="col-rh"><h3>Галерея</h3><a href="#" data-temp title="Чат с ассистентом, который не сохраняется в файл">Временный чат</a><a href="#" data-open="archive" title="Завершённые игры: чаты, убранные с главной">Архив${shared.archive?.count?.() ? ` · ${shared.archive.count()}` : ''}</a><a href="#" data-open="chars">Все персонажи →</a></div>${chatsHtml}</section></div>`;
     root._others = others;
+    rowSize.disconnect();
+    const row = root.querySelector('.col-sw');
+    if (row) { fitMasks(); rowSize.observe(row); }
   };
 
   const chatThumb = chat => {

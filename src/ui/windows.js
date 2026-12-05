@@ -78,7 +78,7 @@ const GLUE = { loreedit: 'lore' };
 const GLUE_MIN_WIDTH = 620;        // свиток при первом приклеивании не уже этого
 const SEAM_MIN_HOST = 380, SEAM_MIN_CHILD = 420;   // пределы, до которых можно дотянуть шов вручную
 
-export function startWindows(doc, { settings, save, shared }) {
+export function startWindows(doc, { settings, save, shared, stopAll }) {
   const view = doc.defaultView;
   const body = doc.body;
   const undo = [];
@@ -365,7 +365,8 @@ export function startWindows(doc, { settings, save, shared }) {
         // ссылки стоят внизу списка вкладок; новые вкладки встают перед ними
         const links = doc.createElement('div');
         links.className = 'col-vlinks';
-        links.innerHTML = `<div class="col-vsub">Ссылки</div>${LINKS.map(l => `<a class="col-vlink" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.fa ? `<i class="fa-brands ${l.fa}" aria-hidden="true"></i>` : `${SVG}${TAB_ICONS[l.icon]}</svg>`}<span>${l.title}</span></a>`).join('')}`;
+        links.innerHTML = `<button type="button" class="col-off">Выключить до перезагрузки</button><div class="col-vsub">Ссылки</div>${LINKS.map(l => `<a class="col-vlink" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.fa ? `<i class="fa-brands ${l.fa}" aria-hidden="true"></i>` : `${SVG}${TAB_ICONS[l.icon]}</svg>`}<span>${l.title}</span></a>`).join('')}`;
+        links.querySelector('.col-off').addEventListener('click', () => stopAll());
         def.hubUi.nav.append(links);
         def.hubUi.links = links;
         const addTab = (id, title, icon, node) => {

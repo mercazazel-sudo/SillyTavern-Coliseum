@@ -23,8 +23,8 @@ export async function startPersonaLib(doc, { shared, settings, save }) {
 
   win.body.innerHTML = `<div class="col-lib col-masks">
     <section class="col-ms-top">
-      <div class="col-cards" data-r="cards"></div>
       <label class="col-search"><input class="col-input" type="search" placeholder="Найти маску…"></label>
+      <div class="col-cards" data-r="cards"></div>
       <button type="button" class="col-btn" data-native="#create_dummy_persona">+ Добавить</button>
       <button type="button" class="col-btn col-primary" data-ms-save title="Записать маски, анкеты и настройки на сервер сейчас и проверить, что запись дошла">Сохранить</button>
     </section>
