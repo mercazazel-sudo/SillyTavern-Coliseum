@@ -54,14 +54,14 @@ export const APPEARANCE_PROFILES = Object.freeze({
   coliseum: Object.freeze({
     id: 'coliseum', title: 'Колизей', description: 'Мрамор, мозаика, колонны и античные свитки',
     defaultPalette: 'marble', defaultBackground: 'geo', palettes: PALETTES,
-    backgrounds: Object.freeze([['geo', 'Мозаика «Лепестки»'], ['round', 'Мозаика «Розетки»'], ['curl', 'Мозаика «Завитки»'], ['imgmosaic', 'Мозаика: своё изображение'], ['img', 'Свой фон']]),
+    backgrounds: Object.freeze([['geo', 'Мозаика «Лепестки»'], ['round', 'Мозаика «Розетки»'], ['curl', 'Мозаика «Завитки»'], ['snow', 'Мозаика «Снегопад»'], ['imgmosaic', 'Мозаика: своё изображение'], ['img', 'Свой фон']]),
     labels: Object.freeze({ ...commonLabels, brand: 'Колизей', settings: 'Акрополь', home: 'Атриум', chars: 'Пантеон', lore: 'Библиотека', loreedit: 'Свиток лорбука', ext: 'Мастерская' }),
     helperSet: 'antiquity',
   }),
   camelot: Object.freeze({
     id: 'camelot', title: 'Камелот', description: 'Камень, зубцы, стрельчатые арки и драконы',
     defaultPalette: 'limestone', defaultBackground: 'tiles', palettes: CAMELOT_PALETTES,
-    backgrounds: Object.freeze([['ashlar', 'Кладка «Крепостная стена»'], ['chain', 'Кольчуга «Стража»'], ['cathedral', 'Мозаика «Собор»'], ['flags', 'Плиты «Большой зал»'], ['tiles', 'Плиты «Эмаль»'], ['imgmosaic', 'Мозаика: своё изображение'], ['img', 'Свой фон']]),
+    backgrounds: Object.freeze([['ashlar', 'Кладка «Крепостная стена»'], ['chain', 'Кольчуга «Стража»'], ['cathedral', 'Мозаика «Собор»'], ['flags', 'Плиты «Большой зал»'], ['tiles', 'Плиты «Эмаль»'], ['heraldry', 'Плиты «Зимние гербы»'], ['imgmosaic', 'Мозаика: своё изображение'], ['img', 'Свой фон']]),
     labels: Object.freeze({ ...commonLabels, brand: 'Камелот', settings: 'Цитадель', home: 'Большой зал', chars: 'Двор', lore: 'Скрипторий', loreedit: 'Свиток Скриптория', ext: 'Кузница' }),
     helperSet: 'fantasy',
   }),

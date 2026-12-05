@@ -1,7 +1,7 @@
 /**
  * Римская мозаика: бесшовный тайл из неровных камешков (ячейки Вороного).
  * Цвет камешка выбирается по большинству пикселей рисунка под ним, между камешками остаётся раствор.
- * Три рисунка: geo (вертушки и лепестки), round (кружок-розетка), curl (завиток).
+ * Рисунки: geo (вертушки и лепестки), round (кружок-розетка), curl (завиток), snow (снежинки).
  * Классы пикселя: 0 фон, 1 контур, 2 серо-оливковый, 3 охра, 4 терракота.
  */
 import { report } from './guard.js';
@@ -15,7 +15,43 @@ function rng(seed) {
   };
 }
 
+/* ── «Снегопад»: снежинки рисуются на холсте, камешек берёт цвет по тому, что под ним ── */
+const SNOW = 288;   // период узора: большая снежинка в середине клетки, малая в углах
+const mask = (N, paint) => {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = N;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  g.strokeStyle = g.fillStyle = '#000'; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let x = -N; x <= N; x += SNOW) for (let y = -N; y <= N; y += SNOW) { g.save(); g.translate(x, y); paint(g); g.restore(); }
+  const data = g.getImageData(0, 0, N, N).data;
+  return (x, y) => data[((y | 0) * N + (x | 0)) * 4 + 3] > 110;
+};
+const line = (g, width, ...p) => { g.lineWidth = width; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
+const poly = (g, ...p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
+const dot = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+const six = (g, turn, arm) => { for (let k = 0; k < 6; k++) { g.save(); g.rotate(turn + k * Math.PI / 3); arm(g); g.restore(); } };
+/* большая: луч с тремя парами веточек, ромб на конце, кружево в середине; ось луча вдоль x */
+const bigFlake = g => six(g, -Math.PI / 2, () => {
+  line(g, 10, 0, 0, 112, 0); poly(g, 104, 0, 117, -10, 132, 0, 117, 10);
+  for (const [at, length, width] of [[44, 26, 7.5], [68, 36, 8], [92, 20, 7]]) for (const side of [-1, 1]) { const x = at + length * .62, y = side * length * .78; line(g, width, at, 0, x, y); dot(g, x, y, width * .72); }
+  line(g, 6.5, 30, 0, 15, 26);
+});
+const smallFlake = g => six(g, 0, () => { line(g, 7, 0, 0, 44, 0); for (const side of [-1, 1]) line(g, 5.5, 24, 0, 38, side * 14); poly(g, 41, 0, 48, -6, 56, 0, 48, 6); });
+const flakeCore = g => {
+  g.beginPath(); for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + k * Math.PI / 3; g.lineTo(13 * Math.cos(a), 13 * Math.sin(a)); } g.closePath(); g.fill();
+  six(g, 0, () => dot(g, 66, 0, 5.5));
+};
+const makeSnow = () => {
+  const N = SNOW * 2, middle = paint => g => { g.translate(SNOW / 2, SNOW / 2); paint(g); };
+  const big = mask(N, middle(bigFlake)), core = mask(N, middle(flakeCore)), small = mask(N, smallFlake);
+  const specks = mask(N, g => { for (const [x, y, r] of [[144, 0, 8], [0, 144, 8], [58, 80, 4], [230, 62, 4], [70, 236, 4], [214, 218, 4]]) dot(g, x, y, r); });
+  return (x, y) => (core(x, y) ? 4 : big(x, y) ? 3 : small(x, y) ? 4 : specks(x, y) ? 1 : 0);
+};
+
 export const KINDS = Object.freeze({
+  snow: {
+    N: SNOW * 2, cols: 144, S: SNOW, make: makeSnow,
+    scatter: s => (Math.imul(s + 17, 2654435761) >>> 9) % 53 === 0,   // перемешано: при 144 камешках в ряду обычный шаг даёт косые пунктиры
+  },
   geo: {
     N: 448, cols: 96, S: 112,
     make: u => {
@@ -123,7 +159,7 @@ function draw(kind, colors) {
     let pick = 0, top = -1;
     for (let m = 0; m < 5; m++) { const score = votes[s * 5 + m] * (m === 1 ? 1.6 : 1); if (score > top) { top = score; pick = m; } }
     const k = 0.93 + rnd() * 0.14;
-    const base = colors.Z && (s * 7919) % 41 === 0 ? rgbOf(colors.Z) : pal[pick];   // Z: редкие светлые камешки
+    const base = colors.Z && (kind.scatter ? kind.scatter(s) : (s * 7919) % 41 === 0) ? rgbOf(colors.Z) : pal[pick];   // Z: редкие светлые камешки
     for (let ch = 0; ch < 3; ch++) tone[s * 3 + ch] = Math.max(0, Math.min(255, base[ch] * k));
   }
   const canvas = document.createElement('canvas');

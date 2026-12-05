@@ -50,8 +50,26 @@ export const MOTIFS = {
   leaves4: [{ d: 'M50 8L92 50L50 92L8 50Z', m: 's', w: 3.5 }, ...turns('M50 50C52 34 64 22 80 20C78 36 66 48 50 50Z', [0, 90, 180, 270]), { d: circ(50, 50, 5) }],
 };
 export const MOTIF_NAMES = Object.keys(MOTIFS);
+/* зимние знаки только для «Зимних гербов»: отдельно, чтобы не менять чередование «Эмали» */
+const flakeArms = [0, 60, 120, 180, 240, 300].map(angle => { const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), p = (x, y) => `${(50 + x * c - y * s).toFixed(1)} ${(50 + x * s + y * c).toFixed(1)}`; return `M${p(0, 0)}L${p(43, 0)}M${p(31, -11)}L${p(21, 0)}L${p(31, 11)}M${p(43, -7)}L${p(36, 0)}L${p(43, 7)}`; }).join('');
+const WINTER = {
+  snow: [{ d: flakeArms, m: 's', w: 5.5 }, { d: circ(50, 50, 7) }],
+  bell: [{ d: 'M50 17C58 17 61 23 60 26C73 32 71 52 76 63C78 69 85 70 85 76C85 80 80 80 76 80H24C20 80 15 80 15 76C15 70 22 69 24 63C29 52 27 32 40 26C39 23 42 17 50 17Z' + circ(50, 88, 7) }, { d: 'M50 16C40 2 22 6 30 15C36 20 45 18 50 16C55 18 64 20 70 15C78 6 60 2 50 16Z' }],
+  star: [{ d: 'M50 4L58 33L82 18L67 42L96 50L67 58L82 82L58 67L50 96L42 67L18 82L33 58L4 50L33 42L18 18L42 33Z' }, { d: circ(50, 50, 46), m: 's', w: 2 }],
+};
+/* пять знаков по правилу (i + 2j) % 5: одинаковые не соседствуют ни боками, ни углами */
+const HERALDS = ['snow', 'fleur', 'bell', 'star', 'deer'];
+const DEER = new URL('../../assets/newyear/deer-standing.webp', import.meta.url).href;
+/* олень: силуэт готовой картинки, залитый цветом глазури */
+const drawSilhouette = (g, image, x, y, side, color) => {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = Math.round(side);
+  const v = canvas.getContext('2d'), k = canvas.width / Math.max(image.width, image.height);
+  v.drawImage(image, (canvas.width - image.width * k) / 2, (canvas.height - image.height * k) / 2, image.width * k, image.height * k);
+  v.globalCompositeOperation = 'source-in'; v.fillStyle = color; v.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(canvas, x, y);
+};
 const drawMotif = (g, name, x, y, scale, color) => {
-  for (const part of MOTIFS[name]) {
+  for (const part of MOTIFS[name] ?? WINTER[name]) {
     g.save(); g.translate(x, y); g.scale(scale, scale);
     if (part.a) { g.translate(50, 50); g.rotate(part.a * Math.PI / 180); g.translate(-50, -50); }
     const path = new Path2D(part.d);
@@ -61,17 +79,23 @@ const drawMotif = (g, name, x, y, scale, color) => {
 };
 
 /* 5. плитки с эмалью: шахматка, у каждой плитки свой мотив светлой глазурью по полю */
-const drawTiles = (g, size, palette, random) => {
-  const count = 4, cell = size / count, light = parseInt(palette.G.slice(1, 3), 16) > 150;
+const drawTiles = (g, size, palette, random, deer, count = 4, pick = (i, j) => MOTIF_NAMES[(i + j * 2) % MOTIF_NAMES.length]) => {
+  const cell = size / count, light = parseInt(palette.G.slice(1, 3), 16) > 150;
   g.fillStyle = palette.grout; g.fillRect(0, 0, size, size);
   const inlay = light ? blend(palette.O, '#5a3b12', .25) : blend(palette.O, '#f2cc72', .5);
   for (let j = 0; j < count; j++) for (let i = 0; i < count; i++) {
     const rare = palette.Z && ((i === 1 && j === 2) || (i === 3 && j === 0));   // Z: редкие светлые плитки, две из шестнадцати
     const ground = rare ? palette.Z : (i * 3 + j * 2) % 5 === 0 ? palette.W ?? blend(palette.G, palette.R, .45) : ((i + j) & 1 ? palette.Y : palette.G);
     stone(g, i * cell + 1.5, j * cell + 1.5, cell - 3, cell - 3, jitter(ground, .04, random), palette, 200 + i + j * 4);
-    g.globalAlpha = .92; drawMotif(g, MOTIF_NAMES[(i + j * 2) % MOTIF_NAMES.length], i * cell + 14, j * cell + 14, (cell - 28) / 100, rare ? palette.L : inlay); g.globalAlpha = 1;
+    const name = pick(i, j), x = i * cell + 14, y = j * cell + 14, color = rare ? palette.L : inlay;
+    g.globalAlpha = .92;
+    if (name !== 'deer') drawMotif(g, name, x, y, (cell - 28) / 100, color); else if (deer) drawSilhouette(g, deer, x, y, cell - 28, color);
+    g.globalAlpha = 1;
   }
 };
+
+/* те же плитки с зимними знаками; тайл 10×10, чтобы сошлись и шахматка, и пятёрка знаков */
+const drawHeraldry = (g, size, palette, random, deer) => drawTiles(g, size, palette, random, deer, 10, (i, j) => HERALDS[(i + j * 2) % HERALDS.length]);
 
 /* 4. мозаика собора (по макету): синее поле, золотые розетки с колесом, кольца, цветы-звёзды. Рисуется вектором и режется на тессеры 4 px. */
 const drawCathedral = (g, size, P) => {
@@ -118,11 +142,14 @@ const drawCathedral = (g, size, P) => {
   }
 };
 
-const KINDS = Object.freeze({ ashlar: [384, drawAshlar], flags: [512, drawFlags], chain: [480, drawChain], cathedral: [600, drawCathedral, .10], tiles: [480, drawTiles, .30] });
+const KINDS = Object.freeze({ ashlar: [384, drawAshlar], flags: [512, drawFlags], chain: [480, drawChain], cathedral: [600, drawCathedral, .10], tiles: [480, drawTiles, .30], heraldry: [1200, drawHeraldry, .30, DEER] });
+
+const loadImage = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => { report('картинка фона', new Error(src)); resolve(null); }; image.src = src; });
 
 export function buildCamelotTile(kindId, palette) {
   const kind = KINDS[kindId]; if (!kind) return Promise.resolve('');
-  return new Promise(resolve => setTimeout(() => { try { const [size, draw, vadd = 0] = kind, canvas = document.createElement('canvas'); canvas.width = canvas.height = size; draw(canvas.getContext('2d'), size, palette.mosaic.roman, rng(23)); resolve({ url: canvas.toDataURL('image/png'), size, veil: Math.min(.6, palette.mosaic.roman.veil + vadd) }); } catch (error) { report('фон Камелота', error); resolve(null); } }, 0));
+  const [size, draw, vadd = 0, picture] = kind;
+  return Promise.resolve(picture ? loadImage(picture) : null).then(image => new Promise(resolve => setTimeout(() => { try { const canvas = document.createElement('canvas'); canvas.width = canvas.height = size; draw(canvas.getContext('2d'), size, palette.mosaic.roman, rng(23), image); resolve({ url: canvas.toDataURL('image/png'), size, veil: Math.min(.6, palette.mosaic.roman.veil + vadd) }); } catch (error) { report('фон Камелота', error); resolve(null); } }, 0)));
 }
 
 export const isCamelotBackground = id => !!KINDS[id];
