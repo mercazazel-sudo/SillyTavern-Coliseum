@@ -8,7 +8,7 @@ import { selectBackground, WINDOW_STYLES } from '../core/settings.js';
 import { report } from '../core/guard.js';
 import { ask, esc as escapeHtml } from './kit.js';
 import { THEME_PREVIEWS } from './theme-previews.js';
-import { allWhite, NY_PALETTES, PARTS, WHITE } from './newyear.js';
+import { allWhite, GLOBE, GLOBE_HINT, NY_PALETTES, PARTS, WHITE } from './newyear.js';
 
 const COLOR_TITLES = {
   side: 'Колонна (боковая панель)',
@@ -70,7 +70,7 @@ export function startSettingsPanel(doc, { settings, save, shared }) {
     const palettes = (shared.theme?.list ?? []).filter(p => NY_PALETTES.includes(p.id));
     holPane.innerHTML = `<h3>Праздник</h3><p class="col-note">Всё новогоднее в одном месте.</p>
       ${box(sw('data-ny', settings.newYear, 'Новогоднее настроение', 'Главный выключатель украшений.'), ' col-hmain')}
-      ${settings.newYear ? `<h4>Что украшать</h4>${box(PARTS.map(p => sw(`data-nypart="${p.key}"`, settings[p.key] !== false, p.title, p.hint)).join(''))}` : ''}
+      ${settings.newYear ? `<h4>Что украшать</h4>${box(PARTS.map(p => sw(`data-nypart="${p.key}"`, settings[p.key] !== false, p.title, p.hint)).join('') + sw(`data-nypart="${GLOBE}"`, !!settings[GLOBE], 'Снежный шар', GLOBE_HINT))}` : ''}
       ${settings.newYear ? `${box(`<div class="col-hhead"><b>Хвоя</b><small>По умолчанию зелёная.</small></div>` + sw('data-nywhite', allWhite(settings), 'Вся хвоя белая', 'Арки, ёлка и гирлянда на колонне разом.') + WHITE.map(p => sw(`data-nypart="${p.key}"`, !!settings[p.key], p.title, p.hint)).join(''), ' col-hfir')}` : ''}
       <h4>Снег</h4>
       ${box(sw('data-snow="snow"', settings.snow, 'Снег', 'Идёт за окнами.') + (settings.snow ? sw('data-snow="snowTop"', settings.snowTop, 'Снег поверх интерфейса', 'Летит перед окнами и чатом. Нажатиям не мешает.') : ''))}

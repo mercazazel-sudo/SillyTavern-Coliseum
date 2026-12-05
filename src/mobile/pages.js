@@ -1,6 +1,6 @@
 /** Страницы, которых нет в Pocket Tavern: «Внешний вид» и «Архив». Интерфейс страницы тот же, что у его страниц. */
 import { esc } from '../ui/kit.js';
-import { allWhite, ME_TREE, NY_PALETTES, PARTS, WHITE } from '../ui/newyear.js';
+import { allWhite, GLOBE, GLOBE_HINT, ME_TREE, NY_PALETTES, PARTS, WHITE } from '../ui/newyear.js';
 import { ago } from '../ui/chatutil.js';
 import * as sharp from './pt/sharp.js';
 import { BIG_AVA_KEY } from './pt/sharp.js';
@@ -68,6 +68,7 @@ export function lookPage(env, { redraw }) {
     return box(`${FIR}Праздник`, toggle('data-sub="newyear"', !!settings.newYear, 'Новогоднее настроение')
       + (settings.newYear ? PARTS.filter(p => !p.desktop).map(p => toggle(`data-sub="nypart" data-key="${p.key}"`, settings[p.key] !== false, p.title)).join('') : '')
       + (settings.newYear ? toggle(`data-sub="nypart" data-key="${ME_TREE}"`, !!settings[ME_TREE], 'Поставить ёлку') + help('Ёлка в карточке персоны вместо оленя, Стрении и колпаков.') : '')
+      + (settings.newYear ? toggle(`data-sub="nypart" data-key="${GLOBE}"`, !!settings[GLOBE], 'Снежный шар') + help(GLOBE_HINT) : '')
       + toggle('data-sub="snow"', !!settings.snow, 'Снег')
       + (settings.snow ? toggle('data-sub="snowTop"', !!settings.snowTop, 'Снег поверх интерфейса') : '')
       + help('Праздничные палитры') + modes('palette', festive.map(p => [p.id, p.title]), settings.theme))

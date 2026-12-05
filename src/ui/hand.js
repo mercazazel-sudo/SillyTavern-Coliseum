@@ -97,7 +97,6 @@ export async function startHand(doc, { settings, save, shared }) {
       const presetRows = pinned.map(c => { const p = byId.get(c.id); return `<div class="col-hand-it col-hand-preset${p.enabled ? ' on' : ''}" data-p="${esc(c.id)}" title="${esc(p.name)}${p.enabled ? ': включён' : ': выключен'}"><i class="col-pdot"></i><span>${esc(labelOf(c, p))}</span></div>`; });
       const extRows = [...top, ...wand].map(b => `<div class="col-hand-it col-hand-ext" data-e="${esc(b.key)}" title="${esc(b.title)}"><i class="fa-solid ${esc(b.fa)}"></i><span>${esc(plainName(b.title))}</span></div>`);
       section.innerHTML = `<div class="col-hand-head"><span>Под рукой</span><button type="button" class="col-hand-edit" title="Настроить">✎</button></div>`
-        + (presetRows.length || extRows.length ? '' : '<div class="col-hand-empty">Пока пусто. Нажми карандаш и выбери, что держать здесь.</div>')
         + presetRows.join('') + (presetRows.length && extRows.length ? '<div class="col-hand-sep"></div>' : '') + extRows.join('');
     } catch (error) { report('раздел «Под рукой»', error); }
   };

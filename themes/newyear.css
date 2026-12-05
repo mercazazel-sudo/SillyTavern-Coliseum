@@ -43,7 +43,7 @@ body.col-ny.col-ny-white-swag.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-f
 
 /* ёлка внизу колонны: сжимается на невысоком экране, чтобы не отбирать место у «Под рукой» */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col-foot::before {
-  content: ''; display: block; height: clamp(0px, max(min(170px, 100vh - 640px), min(220px, 100vh - 750px)), 220px); margin-bottom: 6px; pointer-events: none;
+  content: ''; display: block; height: var(--col-ny-tree-h, clamp(0px, max(min(170px, 100vh - 640px), min(220px, 100vh - 750px)), 220px)); margin-bottom: 6px; pointer-events: none;
   background: var(--ny-tree) center bottom / contain no-repeat; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .45));
 }
 
@@ -228,3 +228,16 @@ html .col-set.col-hol h4 { display: flex; align-items: center; gap: 12px; margin
 .col-set.col-hol .col-hhead small { display: block; margin-top: 2px; font: italic calc(15px * var(--col-fs, 1)) / 1.3 var(--col-f-text); color: var(--col-ink2); }
 .col-set.col-hol .col-hhead + .col-hrow { border-top: 1px dotted var(--col-line); }
 .col-set.col-hol .col-pcards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* ───────── снежный шар (src/ui/nyglobe.js). Класс col-ny-globe стоит, только когда картинки загрузились ───────── */
+html body.col-ny.col-ny-globe:not(.col-mob) #col-side .col-foot::before { content: none !important; }
+html body.col-mob.col-ny.col-ny-globe #cm-page .cm-me-box::before,
+html body.col-mob.col-ny.col-ny-globe #cm-page .cm-me-box::after { content: none; }
+.col-globe { display: block; position: relative; flex: none; padding: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transform-origin: 50% 88%; }
+.col-globe[hidden] { display: none !important; }
+.col-globe.held { cursor: grabbing; }
+.col-globe canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 5px 6px rgb(0 0 0 / .45)); }
+.col-globe:focus-visible { outline: 2px dashed var(--col-gold); outline-offset: 3px; border-radius: 10px; }
+#col-side .col-foot > .col-globe { margin: 0 auto 4px; }
+html body.col-mob #cm-page .cm-me-box > .col-globe { order: 1; align-self: flex-end; margin-bottom: -12px; }
+@media (orientation: landscape) and (max-height: 540px) { html body.col-mob #cm-page .cm-me-box > .col-globe { display: none; } }

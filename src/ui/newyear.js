@@ -28,6 +28,9 @@ export const WHITE = [
 ];
 /** Телефон, по желанию: ёлка в карточке персоны вместо всего, что там стоит. */
 export const ME_TREE = 'nyMeTree';
+/** По желанию: снежный шар (src/ui/nyglobe.js). На ПК вместо ёлки на колонне, в телефоне вместо рисунка в карточке персоны. */
+export const GLOBE = 'nyGlobe';
+export const GLOBE_HINT = 'Встряхни мышью или пальцем. На колонне в нём ёлка, в телефоне олень или Стрения.';
 export const allWhite = settings => WHITE.every(part => settings[part.key]);
 /** Картинка ёлки: зелёная или белая. */
 export const treeUrl = settings => new URL(`../../assets/newyear/${settings.nyWhiteTree ? 'tree-white' : 'tree'}.webp`, import.meta.url).href;
@@ -179,11 +182,12 @@ export function startNewYear(doc, { settings, save, shared }) {
     for (const part of PARTS) body.classList.toggle(`col-ny-no-${part.key.slice(2).toLowerCase()}`, settings[part.key] === false);
     for (const part of WHITE) body.classList.toggle(`col-ny-white-${part.key.slice(7).toLowerCase()}`, !!settings[part.key]);
     body.classList.toggle('col-ny-metree', !!settings[ME_TREE]);
+    body.classList.toggle('col-ny-wantglobe', !!settings[GLOBE]);
     for (const img of doc.querySelectorAll('img[data-nytree]')) img.src = treeUrl(settings);   // приглашение уже на экране
     if (!settings.newYear) { stop(); return; }
     if (!watch) {
       // главную перерисовывают целиком, тема меняет крышу, зубцы пересчитываются: следим и перерисовываем только изменившееся
-      watch = new view.MutationObserver(records => { if (records.some(r => !r.target.closest?.('#chat, .col-ny-garland, .col-ny-arch'))) later(); });
+      watch = new view.MutationObserver(records => { if (records.some(r => !r.target.closest?.('#chat, .col-ny-garland, .col-ny-arch, .col-globe'))) later(); });
       watch.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-col-appearance', 'style', 'hidden'] });
       sizes = new view.ResizeObserver(later);
     }
@@ -196,7 +200,7 @@ export function startNewYear(doc, { settings, save, shared }) {
       try { settings.newYear = !!on; apply(); save(); } catch (error) { report('новогоднее настроение', error); }
     },
     setPart(key, on) {
-      if (key !== ME_TREE && ![...PARTS, ...WHITE].some(part => part.key === key)) return;
+      if (key !== ME_TREE && key !== GLOBE && ![...PARTS, ...WHITE].some(part => part.key === key)) return;
       try { settings[key] = !!on; apply(); save(); } catch (error) { report('часть праздника', error); }
     },
     /** Вся хвоя разом. */
@@ -205,5 +209,5 @@ export function startNewYear(doc, { settings, save, shared }) {
     },
   };
   apply();
-  return () => { stop(); body.classList.remove('col-ny', 'col-ny-metree', ...PARTS.map(part => `col-ny-no-${part.key.slice(2).toLowerCase()}`), ...WHITE.map(part => `col-ny-white-${part.key.slice(7).toLowerCase()}`)); delete shared.newYear; };
+  return () => { stop(); body.classList.remove('col-ny', 'col-ny-metree', 'col-ny-wantglobe', ...PARTS.map(part => `col-ny-no-${part.key.slice(2).toLowerCase()}`), ...WHITE.map(part => `col-ny-white-${part.key.slice(7).toLowerCase()}`)); delete shared.newYear; };
 }

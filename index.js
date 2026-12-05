@@ -37,6 +37,7 @@ import { startTrophies } from './src/ui/trophies.js';
 import { startNewYear } from './src/ui/newyear.js';
 import { startSnow } from './src/ui/snow.js';
 import { startNyTree } from './src/ui/nytree.js';
+import { startNyGlobe } from './src/ui/nyglobe.js';
 
 /** start(deps) может вернуть функцию отката: она снимает всё, что модуль добавил. Порядок важен: фон и панель читают тему. */
 const MODULES = [
@@ -73,11 +74,12 @@ const MODULES = [
   { name: 'редактор промптов сбоку', start: deps => startPromptDock(document, deps) },
   { name: 'снег', start: deps => startSnow(document, deps) },
   { name: 'ёлка', start: deps => startNyTree(document, deps) },
+  { name: 'снежный шар', start: deps => startNyGlobe(document, deps) },
 ];
 
 /** Набор телефона по порядку: цвета, картинки и фон, затем оболочка, затем пункты родного меню чата. */
 // чёткие картинки и единое меню чата здесь свои, из перенесённых модулей Pocket Tavern
-const PHONE = ['тема', 'фон', 'фильтр цветовой слепоты', 'режим для слабовидящих', 'новый год', 'трофеи', 'телефон', 'весы', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения', 'снег', 'ёлка'];
+const PHONE = ['тема', 'фон', 'фильтр цветовой слепоты', 'режим для слабовидящих', 'новый год', 'трофеи', 'телефон', 'весы', 'проверка соединения', 'убрать чат в архив', 'скрытые сообщения', 'снег', 'ёлка', 'снежный шар'];
 const PHONE_ONLY = { 'телефон': { name: 'телефон', start: deps => {
   // архив нужен Галерее и пунктам меню чата
   deps.shared.archive = createArchive(deps.settings, deps.save, deps.shared.bus);
