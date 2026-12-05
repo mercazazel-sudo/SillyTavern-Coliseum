@@ -794,11 +794,26 @@ export function startShell(doc, { settings, save, shared }) {
   off.push(() => { shared.bus.removeEventListener('appearance', onLook); delete shared.atrium; });
 
   // Атриум перерисовывается из разных мест: следим за самой страницей, а не за каждым вызовом
-  const nameWatcher = new MutationObserver(fitName);
+  // колонка имени сужается и после отрисовки (в карточку встаёт снежный шар): при новой ширине подгоняем заново
+  let nameWidth = 0, nameFrame = 0;
+  const nameRoom = new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (width === nameWidth) return;
+    nameWidth = width;
+    cancelAnimationFrame(nameFrame);
+    nameFrame = requestAnimationFrame(fitName);
+  });
+  const nameWatcher = new MutationObserver(() => {
+    fitName();
+    nameRoom.disconnect();
+    const text = page.querySelector('.cm-me-text');
+    nameWidth = text ? Math.round(text.clientWidth) : 0;
+    if (text) nameRoom.observe(text);
+  });
   nameWatcher.observe(page, { childList: true });
   listen(window, 'resize', fitName);
   document.fonts?.ready.then(fitName);
-  off.push(() => nameWatcher.disconnect());
+  off.push(() => { nameWatcher.disconnect(); nameRoom.disconnect(); cancelAnimationFrame(nameFrame); });
 
   render();
   if (state.view === 'home') loadHome();
