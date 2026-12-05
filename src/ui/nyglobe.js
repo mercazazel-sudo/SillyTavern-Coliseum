@@ -17,7 +17,7 @@ const TREE = { max: 220, min: 80, gap: 8 };   // высота ёлки на ко
 const PHONE_MAX = 128;
 const REACH = { x: 22, y: 14 };               // насколько шар отклоняется от места, px
 const TAP_SLOP = 5;
-const SHAKE = { snow: 0.3, sway: 5, max: 9 };   // отклик на тряску телефона
+const SHAKE = { snow: 0.9, sway: 12, stir: 90, max: 9 };   // отклик на тряску телефона
 /** Высота фигуры в долях радиуса стекла. */
 const FIGURE = { tree: 1.3, deer: 1.12, strenia: 1.34 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -199,10 +199,13 @@ export function startNyGlobe(doc, { settings }) {
   const motion = createMotion(view, {
     onState: showMeter,
     onShake: (a, extra) => {
+      // толчок растёт от превышения порога: лёгкое движение поднимает часть снега, резкое весь
+      const over = extra / (extra + THRESHOLD);
+      const x = a.x * over, y = a.y * over;
       const limit = v => clamp(v, -SHAKE.max, SHAKE.max);
-      snow.jolt(limit(a.x * SHAKE.snow), limit(-a.y * SHAKE.snow));   // у датчика ось y смотрит вверх, у экрана вниз
-      snow.stir(Math.min(0.08, extra / 150));                          // тряска «к себе и от себя» тоже поднимает снег
-      if (!drag) { sway.vx -= a.x * SHAKE.sway; sway.vy += a.y * SHAKE.sway; }
+      snow.jolt(limit(x * SHAKE.snow), limit(-y * SHAKE.snow));   // у датчика ось y смотрит вверх, у экрана вниз
+      snow.stir(Math.min(0.08, extra / SHAKE.stir));                          // тряска «к себе и от себя» тоже поднимает снег
+      if (!drag) { sway.vx -= x * SHAKE.sway; sway.vy += y * SHAKE.sway; }
       wake();
     },
   });
