@@ -4,7 +4,7 @@
 
 body.col-ny:not(.col-lv) {
   --ny-hat: url('../assets/newyear/hat.webp');
-  --ny-garland: url('../assets/newyear/garland.webp');
+  --ny-garland: url('../assets/newyear/swag-white.webp');
   --ny-tree: url('../assets/newyear/tree.webp');
 }
 
@@ -29,10 +29,15 @@ html body.col-ny.col-on:not(.col-lv):not(.col-ny-no-flakes) .col-rule i { width:
 
 /* ───────── ПК: хвоя на колонне ───────── */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side::after {
-  content: ''; position: absolute; left: 1px; right: 1px; top: 27px; aspect-ratio: 1000 / 202; z-index: 3; pointer-events: none;
+  content: ''; position: absolute; left: 3px; right: 3px; top: 22px; aspect-ratio: 900 / 394; z-index: 3; pointer-events: none;
   background: var(--ny-garland) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .45));
 }
-body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 36px; }
+body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) .col-brand { padding-top: 82px; }
+
+/* «Морозное утро»: колонна голубее, чтобы белая хвоя не сливалась с кладкой; мелкие подписи под это темнее */
+body.col-on:not(.col-mob):not(.col-lv):is([data-col-theme="frostmorn"], [data-col-theme="hoarfrost"]) #col-side {
+  --col-side: #9cc4ef; --col-side2: #7faee3; --col-st-hi: #b9d6f6; --col-st-mid: #94bdea; --col-st-lo: #739fd6; --col-cap: #c4ddf8; --col-faint: #2c456f;
+}
 
 /* ёлка внизу колонны: сжимается на невысоком экране, чтобы не отбирать место у «Под рукой» */
 body.col-ny.col-on:not(.col-lv):not(.col-mob):not(.col-ny-no-fir) #col-side .col-foot::before {

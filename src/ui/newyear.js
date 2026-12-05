@@ -50,9 +50,9 @@ function layout(node, greet, w) {
 const asset = name => new URL(`../../assets/newyear/${name}.webp`, import.meta.url).href;
 /** Игрушки для крыши: [ширина, высота, точка на шнуре по x и y] в пикселях рисунка; на экране в TOY раз меньше. */
 const TOYS = {
-  sock: [250, 440, 136, 30], ball: [221, 333, 110, 1], ball2: [220, 332, 109, 1], heart: [261, 296, 131, 1], bulb: [194, 366, 96, 6],
+  sock: [250, 440, 136, 30], ball: [221, 333, 110, 1], ball2: [220, 332, 109, 1], white: [221, 333, 110, 1], heart: [261, 296, 131, 1], bulb: [194, 366, 96, 6],
 };
-const ORDER = ['sock', 'ball', 'heart', 'bulb', 'ball2'];
+const ORDER = ['sock', 'ball', 'heart', 'bulb', 'white', 'sock', 'white', 'heart', 'bulb', 'ball2'];
 const TOY = .108;
 const GLASS = [96, 260];   // середина стекла лампочки
 
