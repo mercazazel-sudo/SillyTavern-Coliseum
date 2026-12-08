@@ -146,6 +146,9 @@ html body.col-mob #chat .name_text { font: 400 17px var(--cm-head); color: var(-
 html body.col-mob #chat .timestamp { display: none; }
 html body.col-mob #chat .mes_text { padding: 6px 0 0; font-size: 17px; line-height: 1.45; }
 html body.col-mob #chat .mes_buttons .mes_button { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+/* родное overflow-x: hidden (style.css) обрезает иконки «...», когда их больше, чем влезает в ширину сообщения: переносим на вторую строку вместо обрезки/скролла (скролл на телефоне промахивался бы мимо кнопок) */
+html body.col-mob #chat .mes_buttons { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+html body.col-mob #chat .mes_buttons .extraMesButtons.visible { flex: 1 0 100%; flex-wrap: wrap; overflow: visible; justify-content: flex-end; row-gap: 4px; }
 html body.col-mob #chat .last_mes { padding-bottom: 40px; }
 html body.col-mob #chat .swipe_left { position: absolute; left: auto; right: 104px; bottom: 6px; top: auto; }
 html body.col-mob #chat .swipeRightBlock { position: absolute; right: 8px; bottom: 6px; flex-direction: row-reverse !important; align-items: center; gap: 10px; }
