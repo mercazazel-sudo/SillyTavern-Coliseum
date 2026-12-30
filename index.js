@@ -1,4 +1,5 @@
 /** Колизей: точка входа. Каждый модуль стартует отдельно, и ошибка одного не мешает остальным. */
+import './src/ui/startup-splash.js';
 import { TAG, report } from './src/core/guard.js';
 import { isPhone } from './src/core/phone.js';
 import { startShell } from './src/mobile/pt/shell.js';
